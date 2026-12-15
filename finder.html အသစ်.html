@@ -906,13 +906,14 @@
 
   /* ---- Fuzzy matching against the known code list ----
      OCR of etched print routinely swaps look-alike characters
-     (0/O, 1/I, 8/B, 5/S, 6/G, 2/Z) and drops the odd letter, so a
-     raw read is rarely worth showing as-is. Instead every token —
+     (D/0, D/O, 0/O, 1/I, 8/B, 5/S, 6/G, 2/Z) and drops the odd
+     letter, so a raw read is rarely worth showing as-is: a real
+     KMDP6001DB chip came back as KM0P600108. Instead every token —
      and every code-length window of the squashed text, in case OCR
      glued lines together — is scored against the listed codes with
      a weighted edit distance where a look-alike swap costs almost
      nothing, and the nearest listed codes become the candidates. */
-  var OCR_CONFUSIONS = ["0OQ","1IL","8B","5S","6G","2Z","MN"];
+  var OCR_CONFUSIONS = ["0OQD","1IL","8B","5S","6G","2Z","MN"];
   function substitutionCost(a, b){
     if(a === b) return 0;
     for(var i=0;i<OCR_CONFUSIONS.length;i++){
@@ -935,11 +936,35 @@
     }
     return row[b.length];
   }
+  /* The forms a listed code can appear in on a chip: the full code,
+     and the base before the hyphen. Samsung prints the suffix on its
+     own line (B425 above KMDP6001DB), so OCR usually hands back the
+     base alone — four characters shorter than the listed code, which
+     used to put it outside fuzzy range altogether. */
+  function codeForms(codeText){
+    var forms = [normalize(codeText)];
+    var base = normalize(String(codeText || "").split("-")[0]);
+    if(base.length >= 8 && forms.indexOf(base) === -1) forms.push(base);
+    return forms;
+  }
   function allKnownCodes(){
-    var list = [];
+    var list = [], fullForms = {}, baseCount = {};
+    data.categories.forEach(function(category){
+      category.codes.forEach(function(code){
+        fullForms[normalize(code)] = true;
+        var forms = codeForms(code);
+        if(forms[1]) baseCount[forms[1]] = (baseCount[forms[1]] || 0) + 1;
+      });
+    });
     data.categories.forEach(function(category){
       category.codes.forEach(function(code){
         list.push({code:code, category:category, normalized:normalize(code)});
+        /* The base only counts when it points at one code: SDADA4CR
+           is both a 128G and a 64G part, so it decides nothing. */
+        var base = codeForms(code)[1];
+        if(base && baseCount[base] === 1 && !fullForms[base]){
+          list.push({code:code, category:category, normalized:base});
+        }
       });
     });
     return list;
@@ -952,11 +977,20 @@
      genuinely ambiguous read should offer the few it could be. */
   function closestOnly(scored){
     if(!scored.length) return scored;
+    /* One code can score twice, as its full form and as its base;
+       keep whichever form read closer. */
+    var byCode = {};
+    scored.forEach(function(item){
+      if(!byCode[item.code] || item.distance < byCode[item.code].distance) byCode[item.code] = item;
+    });
+    scored = Object.keys(byCode).map(function(code){ return byCode[code]; });
     scored.sort(function(a,b){
       return a.distance - b.distance || b.normalized.length - a.normalized.length;
     });
     var best = scored[0].distance;
-    var slack = best <= 0.6 ? 0.2 : 0.8;
+    /* Look-alike swaps only (best under 1) is already a decisive
+       read, so the one-real-letter-apart sibling stays out. */
+    var slack = best < 1 ? 0.2 : 0.8;
     return scored.filter(function(item){ return item.distance <= best + slack; }).slice(0,3);
   }
   function nearestKnownCodes(raw, known){
@@ -1007,11 +1041,14 @@
     }
     return Object.keys(bestByCode).map(function(code){ return bestByCode[code]; });
   }
-  /* A candidate worth showing is a listed code or at least starts
-     like one of the brands in the lists — anything else OCR invents
-     (E550NE43TAA and friends) is dropped, not displayed. */
+  /* A candidate worth showing is a listed code (exact or fuzzy) or
+     carries the full shape of a brand in the lists — prefix letters
+     plus the digit positions that follow them. Two letters alone are
+     not enough: board print and metal glare produced HNYS7RNZASLE,
+     E752FSAAPIS and E843222XTRA on a real scan, and none of those
+     may reach the screen. */
   function resemblesKnownPrefix(codeText){
-    return /^(KM|KL|H9|HQ|H26|HN|JZ|MTFC|SDAD|SDIN|E464)/.test(normalize(codeText));
+    return /^(K[ML][A-Z0-9]{2}[A-Z0-9][0-9]{3}|H9[A-Z]{2}[0-9]{2}|HQ[0-9]{2}[A-Z]|H26[A-Z][0-9]{4}|HN[0-9][A-Z0-9]{5}|JZ[0-9]{2}|MTFC[A-Z0-9]{4}|SD(?:AD|IN)[A-Z0-9]{2}|E464[A-Z0-9]{3})/.test(normalize(codeText));
   }
 
   /* Position repair for SK hynix: H9 + 2 letters + 2 digits, so a
@@ -1042,6 +1079,9 @@
       var item = canonicalCandidate(raw);
       var key = normalize(item.code);
       if(key.length < 4) return;
+      /* SEC / SAMSUNG is the maker's name printed above the code, so
+         a "code" containing it (E8883BLSEC1) is glued board text. */
+      if(!item.listed && /(?:SEC|SAMSUNG|SKHYNIX|HYNIX)/.test(key)) return;
       /* A full-length read a group rule recognises is not "uncertain";
          short, partial or unrecognised reads are, and are labelled
          မသေချာ instead of being thrown away. A fuzzy nearest-code
@@ -1057,13 +1097,13 @@
       if(!found[key]){ found[key] = item; order.push(key); }
       else if(item.score > found[key].score) found[key] = item;
     }
-    /* 1) A listed code appearing whole, even if OCR split it with spaces. */
+    /* 1) A listed code appearing whole, even if OCR split it with
+       spaces — including its base alone, since the Samsung suffix
+       sits on another line (KMDH6001DA under B422). */
     var exactSpans = [];
-    data.categories.forEach(function(category){
-      category.codes.forEach(function(code){
-        var c = normalize(code), at = c.length >= 5 ? squashed.indexOf(c) : -1;
-        if(at > -1){ add(code, 90); exactSpans.push([at, at + c.length]); }
-      });
+    allKnownCodes().forEach(function(entry){
+      var c = entry.normalized, at = c.length >= 5 ? squashed.indexOf(c) : -1;
+      if(at > -1){ add(entry.code, 90); exactSpans.push([at, at + c.length]); }
     });
     /* 2) Brand-shaped patterns, on the spaced text and the squashed
        text. Laser-etched chips read faint and garbled, so any
@@ -1113,7 +1153,9 @@
        most likely is instead of the raw garbled string. */
     var known = allKnownCodes();
     function addFuzzy(item){
-      add(item.code, 55 - item.distance * 10, item.distance > 0.6, true);
+      /* Up to two look-alike swaps (0.4) is a confident read; three
+         or more, or any real letter difference, is မသေချာ. */
+      add(item.code, 55 - item.distance * 10, item.distance > 0.45, true);
     }
     upper.split(/[^A-Z0-9-]+/).forEach(function(word){
       var token = fixOcrToken(word).replace(/^-+|-+$/g,"");
@@ -1134,6 +1176,20 @@
         var a=normalize(item.code), b=normalize(other.code);
         if(a===b || (a.indexOf(b)===-1 && b.indexOf(a)===-1)) return false;
         return other.score > item.score || (other.score===item.score && b.length > a.length);
+      });
+    });
+    /* A raw misread whose listed code is already on the list adds
+       nothing but doubt: KM0P600108 beside KMDP6001DB-B425, or
+       H9DH6001DA beside KMDH6001DA-B422. The editable text box
+       still holds the raw OCR if the guess looks wrong. */
+    items = items.filter(function(item){
+      if(item.listed) return true;
+      var raw = normalize(item.code);
+      return !items.some(function(other){
+        return other.listed && codeForms(other.code).some(function(form){
+          return Math.abs(form.length - raw.length) <= 2 &&
+            weightedEditDistance(raw, form) <= 2.2;
+        });
       });
     });
     return items.sort(function(a,b){ return b.score - a.score; }).slice(0,10);
@@ -1228,17 +1284,24 @@
     return ocrWorkerPromise;
   }
 
-  /* At most two OCR copies, because four passes took the better
-     part of a minute on a phone and mostly agreed with each other:
+  /* At most three OCR copies, because four passes took the better
+     part of a minute on a phone and mostly agreed with each other.
+     Each later copy only runs when the ones before it found no
+     confident listed code:
        1. global    - percentile stretch, inverted, sharpened; reads
                       clear printed chips (Samsung and friends) well,
                       so a confident match here stops the scan early
-       2. high-pass - letters minus their local background, amplified;
+       2. centre    - the middle 60% of the photo, taken from the
+                      original resolution and enlarged; a chip that
+                      is a small part of a board photo is only a few
+                      dozen pixels tall in the full frame, and this
+                      is the pass that can actually read it
+       3. high-pass - letters minus their local background, amplified;
                       laser-etched print is only a few grey levels
                       brighter than the chip, and the board, metal and
                       glare own the global histogram, so faint chips
-                      get this second chance
-     Both end up as dark text on a light background, which is what
+                      get this last chance
+     All end up as dark text on a light background, which is what
      Tesseract is trained on. */
   function boxBlurGrey(src, w, h, r){
     var integral = new Float64Array((w+1)*(h+1)), x, y;
@@ -1263,23 +1326,28 @@
   }
   function clamp255(v){ return v<0?0:v>255?255:Math.round(v); }
 
-  function makeOcrVariants(grey, w, h){
+  function ocrImages(grey, w, h, forcedPolarity, skipHighpass){
     var n=w*h, i, sum=0, histogram=new Array(256).fill(0);
     for(i=0;i<n;i++){ sum+=grey[i]; histogram[grey[i]]++; }
     var mean=sum/n;
     /* A chip photo is mostly dark with paler print; a label or paper
-       photo is the reverse. Polarity follows the photo. */
-    var polarity = mean < 140 ? 1 : -1;
+       photo is the reverse. Polarity follows the photo — the centre
+       crop inherits the full frame's, because a crop full of metal
+       shield and thermal pad can average bright on a dark chip. */
+    var polarity = forcedPolarity || (mean < 140 ? 1 : -1);
     /* Denoise first: the etched chip surface is heavy grain, and
        without this every variant amplifies grain as if it were text. */
     var base = boxBlurGrey(grey, w, h, Math.min(w,h) > 700 ? 2 : 1);
-    var bigR = Math.max(14, Math.round(Math.min(w,h)/36));
-    var local = boxBlurGrey(base, w, h, bigR);
 
-    var highpass=new Uint8ClampedArray(n);
-    for(i=0;i<n;i++){
-      var diff=(base[i]-local[i])*polarity;   /* positive on the print */
-      highpass[i]=clamp255(242 - diff*12);
+    var highpass = null;
+    if(!skipHighpass){
+      var bigR = Math.max(14, Math.round(Math.min(w,h)/36));
+      var local = boxBlurGrey(base, w, h, bigR);
+      highpass = new Uint8ClampedArray(n);
+      for(i=0;i<n;i++){
+        var diff=(base[i]-local[i])*polarity;   /* positive on the print */
+        highpass[i]=clamp255(242 - diff*12);
+      }
     }
     /* Global percentile stretch, sharpened with
        an unsharp mask so soft phone focus still has edges. */
@@ -1296,9 +1364,39 @@
     var soft=boxBlurGrey(stretched,w,h,2), global=new Uint8ClampedArray(n);
     for(i=0;i<n;i++) global[i]=clamp255(stretched[i] + (stretched[i]-soft[i])*1.4);
 
+    return {global:global, highpass:highpass, polarity:polarity};
+  }
+
+  /* Middle 60% of a grey image, enlarged back to the full size with
+     bilinear interpolation. preparePhoto normally supplies the crop
+     straight from the original photo instead, so the zoom carries
+     real detail the downscaled full frame threw away. */
+  function centerCropGrey(grey, w, h){
+    var cw=Math.max(1,Math.round(w*0.6)), ch=Math.max(1,Math.round(h*0.6));
+    var x0=Math.round((w-cw)/2), y0=Math.round((h-ch)/2);
+    var out=new Uint8ClampedArray(w*h), x, y;
+    for(y=0;y<h;y++){
+      var sy=y0 + (h>1 ? y*(ch-1)/(h-1) : 0);
+      var y1=Math.floor(sy), y2=Math.min(h-1,y1+1), fy=sy-y1;
+      for(x=0;x<w;x++){
+        var sx=x0 + (w>1 ? x*(cw-1)/(w-1) : 0);
+        var x1=Math.floor(sx), x2=Math.min(w-1,x1+1), fx=sx-x1;
+        out[y*w+x]=clamp255(
+          grey[y1*w+x1]*(1-fx)*(1-fy) + grey[y1*w+x2]*fx*(1-fy) +
+          grey[y2*w+x1]*(1-fx)*fy     + grey[y2*w+x2]*fx*fy);
+      }
+    }
+    return {grey:out, w:w, h:h};
+  }
+
+  function makeOcrVariants(grey, w, h, zoom){
+    var full = ocrImages(grey, w, h);
+    var source = (zoom && zoom.grey && zoom.w > 0 && zoom.h > 0) ? zoom : centerCropGrey(grey, w, h);
+    var centre = ocrImages(source.grey, source.w, source.h, full.polarity, true);
     return [
-      {name:"global",   data:global, psm:"11"},
-      {name:"highpass", data:highpass, psm:"11"}
+      {name:"global",   data:full.global,    w:w,        h:h,        psm:"11"},
+      {name:"center",   data:centre.global,  w:source.w, h:source.h, psm:"11"},
+      {name:"highpass", data:full.highpass,  w:w,        h:h,        psm:"11"}
     ];
   }
 
@@ -1329,20 +1427,39 @@
             longest < 1000 ? Math.min(2, 1100 / longest) : 1;
           var w = Math.max(1, Math.round(img.naturalWidth * scale));
           var h = Math.max(1, Math.round(img.naturalHeight * scale));
-          var canvas = document.createElement("canvas");
-          canvas.width = w; canvas.height = h;
-          var ctx = canvas.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(img, 0, 0, w, h);
-          URL.revokeObjectURL(url);
-          var d = ctx.getImageData(0,0,w,h).data;
-          var grey = new Uint8ClampedArray(w*h);
-          for(var i=0;i<w*h;i++){
-            grey[i] = Math.round(0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2]);
+          function drawGrey(sx, sy, sw, sh, dw, dh){
+            var canvas = document.createElement("canvas");
+            canvas.width = dw; canvas.height = dh;
+            var ctx = canvas.getContext("2d");
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+            var d = ctx.getImageData(0,0,dw,dh).data;
+            var out = new Uint8ClampedArray(dw*dh);
+            for(var i=0;i<dw*dh;i++){
+              out[i] = Math.round(0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2]);
+            }
+            return {grey:out, w:dw, h:dh};
           }
-          resolve(makeOcrVariants(grey,w,h).map(function(variant){
-            return {name:variant.name, psm:variant.psm, canvas:greyCanvas(variant.data,w,h)};
+          var full = drawGrey(0, 0, img.naturalWidth, img.naturalHeight, w, h);
+          /* Centre 60% straight from the original photo, at up to
+             the same 1280px long edge as the full frame — a chip
+             that was small in a board photo gets roughly 1.7x the
+             pixels, with the detail the full-frame downscale lost.
+             Small photos are enlarged instead, within reason. */
+          var cropW = img.naturalWidth * 0.6, cropH = img.naturalHeight * 0.6;
+          var cropLongest = Math.max(cropW, cropH) || 1;
+          var cropScale = cropLongest > 1280 ? 1280 / cropLongest :
+            Math.max(1, Math.min(1.8, 1100 / cropLongest));
+          var zoom = drawGrey(
+            (img.naturalWidth - cropW) / 2, (img.naturalHeight - cropH) / 2,
+            cropW, cropH,
+            Math.max(1, Math.round(cropW * cropScale)),
+            Math.max(1, Math.round(cropH * cropScale)));
+          URL.revokeObjectURL(url);
+          resolve(makeOcrVariants(full.grey, w, h, zoom).map(function(variant){
+            return {name:variant.name, psm:variant.psm,
+                    canvas:greyCanvas(variant.data, variant.w, variant.h)};
           }));
         }catch(err){ URL.revokeObjectURL(url); reject(err); }
       };
@@ -1444,10 +1561,10 @@
       return getOcrWorker().then(function(worker){
         activeWorker = worker;
         var lists = [], texts = [];
-        /* At most two passes, and the second only runs when the
-           first found no confident listed code — a clear chip is
-           done in one pass instead of four. When both run, their
-           candidate lists are merged. */
+        /* At most three passes, and each later one only runs when
+           the ones before it found no confident listed code — a
+           clear chip is done in one pass. The candidate lists of
+           the passes that did run are merged. */
         function finishScan(){
           var merged = mergeCandidateLists(lists);
           /* Editable box gets the variant text that produced the
