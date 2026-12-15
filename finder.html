@@ -293,7 +293,7 @@
         </div>
         <button type="button" class="scan-btn" id="scanBtn">📷 ဓာတ်ပုံရိုက်ပြီး IC ဖတ်မယ်</button>
         <button type="button" class="gallery-btn" id="galleryBtn">🖼️ ဖုန်းထဲက ဓာတ်ပုံ ရွေးမယ်</button>
-        <p class="scan-note">ချစ်ပ်ကို အနီးကပ် ရိုက်ပါ — စာလုံး မှိန်နေတဲ့ ချစ်ပ်တွေကိုလည်း ပုံစံအမျိုးမျိုးနဲ့ စမ်းဖတ်ပေးပါတယ်။ ဓာတ်ပုံဖတ်တဲ့ OCR က ပထမဆုံးအကြိမ်မှာ Internet လိုပါတယ် — ကျန်တဲ့ ရှာဖွေမှု၊ ဈေးနဲ့ စာရင်းတွေကတော့ Internet မရှိလည်း သုံးလို့ရပါတယ်။</p>
+        <p class="scan-note">ချစ်ပ်ကို အနီးကပ် ရိုက်ပါ — chip စာလုံး တည့်အောင် လှည့်ရိုက်ရင် ပိုမှန်တယ်။ ဘေးလှည့်နေရင် ဒါမှမဟုတ် စာလုံး မှိန်နေရင်လည်း ပုံစံအမျိုးမျိုးနဲ့ စမ်းဖတ်ပေးပါတယ်။ ဓာတ်ပုံဖတ်တဲ့ OCR က ပထမဆုံးအကြိမ်မှာ Internet လိုပါတယ် — ကျန်တဲ့ ရှာဖွေမှု၊ ဈေးနဲ့ စာရင်းတွေကတော့ Internet မရှိလည်း သုံးလို့ရပါတယ်။</p>
         <input type="file" class="file-input" id="cameraInput" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" />
         <input type="file" class="file-input" id="galleryInput" accept="image/*" tabindex="-1" aria-hidden="true" />
         <div id="scanBox" class="scan-box" aria-live="polite"></div>
@@ -329,7 +329,7 @@
 {"key":"614C","family":"614","label":"614C","detail":"32GB · C အုပ်စု","price":18000,"codes":["KMR4Z0001A-B802","KMR4Z0001M-B802","KMR4Z0001A-B803","H9TQ26AB","H9HP26AB","H9HP27AB","SDADL28P-32G","JZ004","JZ013","JZ018","JZ025","JZ050","JZ083"]},
 {"key":"16A","family":"16GB","label":"16A","detail":"4GB RAM + 16GB","price":18000,"codes":["H9TQ17AC","H9TQ18AC","H9HP17AC"]},
 {"key":"16B","family":"16GB","label":"16B","detail":"3GB RAM + 16GB","price":14000,"codes":["H9TQ17AD","H9TQ18AD","H9HP17AD"]},
-{"key":"16C","family":"16GB","label":"16C (17AB)","detail":"2GB RAM + 16GB","price":10000,"codes":["H9TQ17ABJTCC","H9TQ17AB","H9TQ18AB","H9TQ19AB","H9HP17AB","KMQE60013M-B318","KMQNW000SM-B316"]},
+{"key":"16C","family":"16GB","label":"16C (17AB)","detail":"2GB RAM + 16GB","price":10000,"codes":["H9TQ17ABJTCC","H9TQ17AB","H9TQ18AB","H9TQ19AB","H9HP17AB","KMQE60013M-B318","KMQNW000SM-B316","KLMAG2GE4A-A002"]},
 {"key":"Mi512","family":"Mi","label":"Mi512","detail":"Xiaomi ဘုတ် · 512GB","price":100000,"codes":[]},
 {"key":"Mi256","family":"Mi","label":"Mi256","detail":"Xiaomi ဘုတ် · 256GB","price":80000,"codes":[]},
 {"key":"Mi128","family":"Mi","label":"Mi128","detail":"Xiaomi ဘုတ် · 128GB","price":55000,"codes":[]},
@@ -423,6 +423,30 @@
     return matches.slice(0,14);
   }
 
+  /* Samsung storage-only parts: KLM is eMMC, KLU is UFS, and the
+     fourth character is the capacity (4=4GB, 8=8GB, A=16GB, B=32GB,
+     C=64GB, D=128GB, E=256GB, F=512GB) — KLMAG2GE4A is a 16GB eMMC
+     with no RAM in the package. Where the lists have that capacity,
+     the estimate is its lowest tier, said out loud in the reason;
+     4/8/256/512GB have no price group here, so they decode to a
+     capacity with no key and no invented price. */
+  function samsungStorage(query){
+    var n=normalize(query);
+    var m=n.match(/^KL([MU])([48ABCDEF])[A-Z0-9]{4,}$/);
+    if(!m || n.length<8 || !/[0-9]/.test(n)) return null;
+    var capacities={"4":"4GB","8":"8GB","A":"16GB","B":"32GB","C":"64GB","D":"128GB","E":"256GB","F":"512GB"};
+    var lowest={"A":"16C","B":"614C","C":"515C","D":"705C"};
+    var type=m[1]==="M"?"eMMC":"UFS", capacity=capacities[m[2]], key=lowest[m[2]]||null;
+    return {
+      key:key, capacity:capacity, storageType:type,
+      label:capacity+" "+type,
+      detail:capacity+" "+type+" သီးသန့် · RAM မပါ",
+      reason:"Samsung KL"+m[1]+" = "+type+" သီးသန့်၊ "+m[2]+" = "+capacity+" — RAM မပါပါ။ "+
+        (key ? capacity+" အုပ်စု အနိမ့်ဆုံးဈေးကို အကြမ်းဖျင်း ယူထားပါတယ်။"
+             : "ဒီ capacity အတွက် ဈေးအုပ်စု စာရင်းထဲ မရှိသေးပါ။")
+    };
+  }
+
   /* Pattern rules for codes not in the lists yet. The exact list always wins. */
   function patternMatch(query){
     var n=normalize(query);
@@ -451,6 +475,8 @@
         return {key:m[2]==="AB"?"614C":n.indexOf("H9T")===0?"614B":"614A",reason:"SK hynix "+m[1]+m[2]+" = 32GB အုပ်စု"};
       }
     }
+    var storage=samsungStorage(n);
+    if(storage) return storage;
     if(n.indexOf("KM")===0){
       /* The suffix (e.g. B421) is often printed on its own line, so
          the base code alone must still land in its group. */
@@ -473,17 +499,30 @@
     return null;
   }
 
-  function resultCard(category,heading,code,reason,tone,actionHtml){
+  function resultCard(category,heading,code,reason,tone,actionHtml,detailOverride){
     return '<div class="board result-card '+(tone==="guess"?"guess":"")+'">' +
       '<div class="rainbow-strip" aria-hidden="true"></div>' +
       '<p class="result-heading">'+esc(heading)+'</p>' +
       '<p class="mono result-code">'+esc(code)+'</p>' +
       '<p class="display sign-title result-group'+(category.label.length>6?" long":"")+'">'+esc(category.label)+'</p>' +
-      '<p class="result-detail">'+esc(category.detail)+'</p>' +
+      '<p class="result-detail">'+esc(detailOverride||category.detail)+'</p>' +
       (reason?'<p class="reason">'+esc(reason)+'</p>':"") +
       '<p class="price-label">ခန့်မှန်းဈေး</p>' +
       '<p class="mono big-price">'+esc(kyat(category.price))+'</p>' +
       '<p class="small-note">ဈေးနှုန်း နေ့စဉ်ပြောင်းလဲနိုင်ပါတယ်။ ဈေးပြင်ချင်ရင် အောက်က '+esc(category.label)+' ကတ်မှာ ပြင်ပါ။</p>' +
+      '<div class="actions">'+actionHtml+'</div></div>';
+  }
+  /* A decoded capacity the price lists do not cover (4/8/256/512GB
+     storage-only): show what the code says, never a made-up price. */
+  function capacityCard(pattern,code,actionHtml){
+    return '<div class="board result-card guess">' +
+      '<div class="rainbow-strip" aria-hidden="true"></div>' +
+      '<p class="result-heading">စာရင်းထဲ မရှိသေးပါ — ကုဒ်ပုံစံအရ</p>' +
+      '<p class="mono result-code">'+esc(code)+'</p>' +
+      '<p class="display sign-title result-group long">'+esc(pattern.label)+'</p>' +
+      '<p class="result-detail">'+esc(pattern.detail)+'</p>' +
+      '<p class="reason">'+esc(pattern.reason)+'</p>' +
+      '<p class="small-note">ဒီ capacity အတွက် ခန့်မှန်းဈေး မသတ်မှတ်ရသေးလို့ ဈေး မပြထားပါ။ ဝယ်သူ့စာရင်းနဲ့ တိုက်စစ်ပါ။</p>' +
       '<div class="actions">'+actionHtml+'</div></div>';
   }
 
@@ -504,11 +543,20 @@
     var html="";
 
     if(primary){
-      html+=resultCard(primary.category,primary.exact?"ရှာတွေ့ပါပြီ":"ဒီကုဒ် ဖြစ်နိုင်ပါတယ်",primary.code,"","found",
-        '<button type="button" class="outline" data-action="edit-code" data-category="'+esc(primary.category.key)+'" data-code="'+esc(primary.code)+'">ကုဒ် / အုပ်စု ပြင်မယ်</button>');
+      /* A listed eMMC/UFS keeps its group price, but the card must
+         not claim the group's RAM: KLMAG2GE4A in 16C has none. */
+      var listedStorage=samsungStorage(primary.code);
+      html+=resultCard(primary.category,primary.exact?"ရှာတွေ့ပါပြီ":"ဒီကုဒ် ဖြစ်နိုင်ပါတယ်",primary.code,
+        listedStorage?listedStorage.reason:"","found",
+        '<button type="button" class="outline" data-action="edit-code" data-category="'+esc(primary.category.key)+'" data-code="'+esc(primary.code)+'">ကုဒ် / အုပ်စု ပြင်မယ်</button>',
+        listedStorage?listedStorage.detail:null);
     }else if(pattern&&patternCategory){
       html+=resultCard(patternCategory,"စာရင်းထဲ မရှိသေးပါ — ပုံစံအရ ခန့်မှန်းချက်",typed,pattern.reason,"guess",
-        '<button type="button" class="primary" data-action="add-code" data-category="'+esc(patternCategory.key)+'" data-code="'+esc(typed)+'">ဒီကုဒ်ကို '+esc(patternCategory.label)+' ထဲ ထည့်မယ်</button>');
+        '<button type="button" class="primary" data-action="add-code" data-category="'+esc(patternCategory.key)+'" data-code="'+esc(typed)+'">ဒီကုဒ်ကို '+esc(patternCategory.label)+' ထဲ ထည့်မယ်</button>',
+        pattern.detail||null);
+    }else if(pattern&&pattern.capacity){
+      html+=capacityCard(pattern,typed,
+        '<button type="button" class="primary" data-action="add-code" data-category="'+esc(data.categories[0].key)+'" data-code="'+esc(typed)+'">Group ရွေးပြီး စာရင်းထဲ ထည့်မယ်</button>');
     }else if(matches.length===0){
       html+='<div class="not-found"><p class="mono">'+esc(typed)+'</p>' +
         '<p>စာရင်းထဲမှာ မရှိသေးပါ။ စာလုံး မှန်မမှန် ပြန်စစ်ပါ၊ ဒါမှမဟုတ် ကိုယ်တိုင် ထည့်ထားလိုက်ပါ။</p>' +
@@ -516,7 +564,7 @@
     }
 
     if(others.length){
-      html+='<div class="others"><h2>'+((primary||patternCategory)?"တူညီနိုင်တဲ့ တခြားကုဒ်များ":"တူညီနိုင်တဲ့ ကုဒ်များ — တစ်ခုကို နှိပ်ပါ")+'</h2><ul class="match-list">';
+      html+='<div class="others"><h2>'+((primary||pattern)?"တူညီနိုင်တဲ့ တခြားကုဒ်များ":"တူညီနိုင်တဲ့ ကုဒ်များ — တစ်ခုကို နှိပ်ပါ")+'</h2><ul class="match-list">';
       others.forEach(function(m){
         html+='<li><button type="button" class="match-btn" data-action="pick" data-code="'+esc(m.code)+'">' +
           '<span class="mono match-code">'+esc(m.code)+'</span>' +
@@ -838,6 +886,10 @@
   function fixOcrToken(token){
     var s = String(token || "").toUpperCase()
       .replace(/[|!]/g,"1").replace(/[^A-Z0-9-]/g,"");
+    /* The G after a KLM/KLU capacity character is a real letter
+       (KLM8G1…, KLM4G1…), not a misread 6 — park it while the
+       digit-neighbour repairs below run, then put it back. */
+    s = s.replace(/(KL[MU][48ABCDEF])G/g,"$1\uE000");
     /* Letters that are really digits when they sit next to digits:
        O/0, I/1, S/5, B/8, Z/2, G/6. Run twice so chains settle. */
     for(var pass=0; pass<2; pass++){
@@ -857,7 +909,7 @@
     s = s.replace(/^H3(?=[A-Z])/,"H9").replace(/^HG(?=[A-Z])/,"H9")
          .replace(/^SKH9/,"H9");
     if(/^JZ/.test(s)) s = "JZ" + s.slice(2).replace(/O/g,"0").replace(/[IL]/g,"1").replace(/S/g,"5").replace(/B/g,"8").replace(/Z/g,"2");
-    return s;
+    return s.replace(/\uE000/g,"G");
   }
 
   function knownMatch(codeText){
@@ -901,7 +953,8 @@
       }
     }
     var pattern = patternMatch(raw);
-    return {code:raw, category:pattern ? categoryByKey(pattern.key) : null, listed:false};
+    return {code:raw, category:pattern ? categoryByKey(pattern.key) : null,
+            pattern:pattern, listed:false};
   }
 
   /* ---- Fuzzy matching against the known code list ----
@@ -913,7 +966,7 @@
      glued lines together — is scored against the listed codes with
      a weighted edit distance where a look-alike swap costs almost
      nothing, and the nearest listed codes become the candidates. */
-  var OCR_CONFUSIONS = ["0OQD","1IL","8B","5S","6G","2Z","MN"];
+  var OCR_CONFUSIONS = ["0OQD","1IL","8B","5S","6G","2Z","MNH"];
   function substitutionCost(a, b){
     if(a === b) return 0;
     for(var i=0;i<OCR_CONFUSIONS.length;i++){
@@ -993,12 +1046,22 @@
     var slack = best < 1 ? 0.2 : 0.8;
     return scored.filter(function(item){ return item.distance <= best + slack; }).slice(0,3);
   }
+  /* A clear KLM/KLU read already says its type and capacity, so
+     fuzzy must not offer a listed storage code of another capacity
+     beside it: KLMCG2KETA (64GB) sits three letters from the listed
+     KLMAG2GE4A (16GB), and the listed one would rank first. */
+  function storageMismatch(read, listed){
+    if(!samsungStorage(read)) return false;
+    return !samsungStorage(listed) ||
+      normalize(read).slice(0,4) !== normalize(listed).slice(0,4);
+  }
   function nearestKnownCodes(raw, known){
     var n = normalize(raw);
     if(n.length < 6) return [];
     var scored = [];
     known.forEach(function(entry){
       if(Math.abs(entry.normalized.length - n.length) > 3) return;
+      if(storageMismatch(n, entry.normalized)) return;
       var d = weightedEditDistance(n, entry.normalized);
       if(d <= fuzzyThreshold(Math.max(n.length, entry.normalized.length))){
         scored.push({code:entry.code, normalized:entry.normalized, distance:d});
@@ -1026,6 +1089,7 @@
           return overlap >= code.length / 2;
         });
         if(covered) return;
+        if(storageMismatch(squashed.slice(start, start + code.length), code)) return;
         var limit = fuzzyThreshold(code.length), d = 0;
         for(var i=0;i<code.length;i++){
           d += substitutionCost(squashed.charAt(start+i), code.charAt(i));
@@ -1046,9 +1110,12 @@
      plus the digit positions that follow them. Two letters alone are
      not enough: board print and metal glare produced HNYS7RNZASLE,
      E752FSAAPIS and E843222XTRA on a real scan, and none of those
-     may reach the screen. */
+     may reach the screen. Samsung splits in two here: KM MCPs carry
+     their digit block (KMDP6001…), while KLM/KLU storage carries a
+     capacity character instead (KLMAG2GE4A) — the old one-shape rule
+     threw the real KLM read away and let KLHAE317RE through. */
   function resemblesKnownPrefix(codeText){
-    return /^(K[ML][A-Z0-9]{2}[A-Z0-9][0-9]{3}|H9[A-Z]{2}[0-9]{2}|HQ[0-9]{2}[A-Z]|H26[A-Z][0-9]{4}|HN[0-9][A-Z0-9]{5}|JZ[0-9]{2}|MTFC[A-Z0-9]{4}|SD(?:AD|IN)[A-Z0-9]{2}|E464[A-Z0-9]{3})/.test(normalize(codeText));
+    return /^(KM[A-Z0-9]{3}[0-9]{3}|KL[MU][48ABCDEF][A-Z0-9]{4}|H9[A-Z]{2}[0-9]{2}|HQ[0-9]{2}[A-Z]|H26[A-Z][0-9]{4}|HN[0-9][A-Z0-9]{5}|JZ[0-9]{2}|MTFC[A-Z0-9]{4}|SD(?:AD|IN)[A-Z0-9]{2}|E464[A-Z0-9]{3})/.test(normalize(codeText));
   }
 
   /* Position repair for SK hynix: H9 + 2 letters + 2 digits, so a
@@ -1071,6 +1138,8 @@
       .replace(/H[O0]9(?=[A-Z])/g,"H9")
       .replace(/\bH[3G](?=[A-Z]{2}[0-9])/g,"H9")
       .replace(/\b49(?=[A-Z]{2}[0-9])/g,"H9")
+      /* The L of KLM/KLU is often read as 1 or I. */
+      .replace(/\bK[1I](?=[MU][48ABCDEF][A-Z0-9]{4})/g,"KL")
       .replace(/SK(?=H9)/g,"SK ");
     var squashed = fixOcrToken(upper.replace(/[^A-Z0-9]/g,""));
     var found = {}, order = [];
@@ -1088,11 +1157,16 @@
          match keeps the caller's verdict: look-alike swaps only is
          a confident read, real letter differences are မသေချာ. */
       item.fuzzy = !!fuzzy;
+      if(!item.pattern) item.pattern = samsungStorage(item.code);
+      /* A decoded capacity counts as recognised even when no price
+         group covers it (256GB UFS), so it is not labelled မသေချာ
+         just for missing a category. */
+      var recognised = item.category || item.pattern;
       item.uncertain = fuzzy ? !!uncertain :
         !item.listed &&
-        (!!uncertain || !item.category) &&
-        !(item.category && key.length >= 10);
-      item.score = score + (item.listed ? 100 : item.category ? 40 : 0) +
+        (!!uncertain || !recognised) &&
+        !(recognised && key.length >= 10);
+      item.score = score + (item.listed ? 100 : recognised ? 40 : 0) +
         Math.min(key.length, 12) - (item.uncertain ? 6 : 0);
       if(!found[key]){ found[key] = item; order.push(key); }
       else if(item.score > found[key].score) found[key] = item;
@@ -1111,9 +1185,12 @@
        HP/HQ/TQ prefixes), and partial KM/KL, JZ and SDAD reads are
        kept as uncertain candidates rather than dropped. */
     var patterns = [
-      {re:/K[ML][A-Z0-9]{8}(?:-?B[A-Z0-9]{3})?/g},                    /* Samsung KM / KL, full */
-      {re:/K[ML][A-Z0-9]{6,7}-B[A-Z0-9]{3}/g},                        /* Samsung, a character dropped */
-      {re:/K[ML][A-Z0-9]{4,7}(?:-B[A-Z0-9]{2,3})?/g, uncertain:true}, /* Samsung partial */
+      {re:/KL[MU][48ABCDEF][A-Z0-9]{6}(?:-?[AB][A-Z0-9]{3})?/g},      /* Samsung KLM eMMC / KLU UFS, full (KLMAG2GE4A-A002) */
+      {re:/KL[MU][48ABCDEF][A-Z0-9]{4,7}-[AB][A-Z0-9]{3}/g},          /* Samsung storage, a character dropped */
+      {re:/KL[MU][48ABCDEF][A-Z0-9]{4,5}/g, uncertain:true},          /* Samsung storage partial */
+      {re:/KM[A-Z0-9]{8}(?:-?B[A-Z0-9]{3})?/g},                       /* Samsung KM MCP, full */
+      {re:/KM[A-Z0-9]{6,7}-B[A-Z0-9]{3}/g},                           /* Samsung KM, a character dropped */
+      {re:/KM[A-Z0-9]{4,7}(?:-B[A-Z0-9]{2,3})?/g, uncertain:true},    /* Samsung KM partial */
       {re:/H9[A-Z]{2}[0-9]{2}[A-Z0-9]{0,6}/g, uncertain:true},        /* SK hynix H9xx99, any prefix */
       {re:/H9[A-Z0-9]{4,10}/g, uncertain:true},                        /* SK hynix H9, garbled middle */
       {re:/H26[A-Z0-9]{5,9}/g},                                        /* SK hynix H26 */
@@ -1165,7 +1242,7 @@
     var items = order.map(function(key){ return found[key]; })
       .filter(function(item){
         return (item.listed || resemblesKnownPrefix(item.code)) &&
-          (item.listed || item.category || item.score >= 35);
+          (item.listed || item.category || item.pattern || item.score >= 35);
       });
     /* One read inside another: keep the better-scored one, so a clean
        spaced read beats squashed glue that swallowed the next line,
@@ -1210,6 +1287,7 @@
           found[key].uncertain = found[key].uncertain && item.uncertain;
           if(item.listed) found[key].listed = true;
           if(!found[key].category && item.category) found[key].category = item.category;
+          if(!found[key].pattern && item.pattern) found[key].pattern = item.pattern;
         }
       });
     });
@@ -1284,10 +1362,10 @@
     return ocrWorkerPromise;
   }
 
-  /* At most three OCR copies, because four passes took the better
-     part of a minute on a phone and mostly agreed with each other.
-     Each later copy only runs when the ones before it found no
-     confident listed code:
+  /* OCR copies in the order they are tried. A confident listed code
+     stops the scan at once, and shouldRunOcrVariant below skips the
+     copies an earlier read has already made pointless, so the long
+     list is only paid for by photos that are actually failing:
        1. global    - percentile stretch, inverted, sharpened; reads
                       clear printed chips (Samsung and friends) well,
                       so a confident match here stops the scan early
@@ -1299,8 +1377,19 @@
        3. high-pass - letters minus their local background, amplified;
                       laser-etched print is only a few grey levels
                       brighter than the chip, and the board, metal and
-                      glare own the global histogram, so faint chips
-                      get this last chance
+                      glare own the global histogram
+       4. rotated   - the centre crop and then the full high-pass
+                      turned 90 and 270 degrees; Tesseract cannot read
+                      print that runs down the photo at all, and chips
+                      on a board sit sideways as often as upright.
+                      These only run when no upright pass found a
+                      listed code, and once one direction finds one
+                      the other direction is dropped
+       5. lines     - the high-pass once more as a uniform block of
+                      text (PSM 6) instead of sparse text, only when
+                      nothing listed has turned up at all; sparse mode
+                      scatters a faint code among the board parts,
+                      while block mode keeps its line together
      All end up as dark text on a light background, which is what
      Tesseract is trained on. */
   function boxBlurGrey(src, w, h, r){
@@ -1389,15 +1478,56 @@
     return {grey:out, w:w, h:h};
   }
 
+  /* A grey image turned 90 or 270 degrees clockwise, so print that
+     runs down (or up) the photo reaches Tesseract the right way up. */
+  function rotateGrey(data, w, h, degrees){
+    var out = new Uint8ClampedArray(w*h), x, y;
+    for(y=0;y<h;y++){
+      for(x=0;x<w;x++){
+        if(degrees === 90) out[x*h + (h-1-y)] = data[y*w+x];
+        else out[(w-1-x)*h + y] = data[y*w+x];
+      }
+    }
+    return {data:out, w:h, h:w};
+  }
+
   function makeOcrVariants(grey, w, h, zoom){
     var full = ocrImages(grey, w, h);
     var source = (zoom && zoom.grey && zoom.w > 0 && zoom.h > 0) ? zoom : centerCropGrey(grey, w, h);
     var centre = ocrImages(source.grey, source.w, source.h, full.polarity, true);
+    var centre90 = rotateGrey(centre.global, source.w, source.h, 90);
+    var centre270 = rotateGrey(centre.global, source.w, source.h, 270);
+    var highpass90 = rotateGrey(full.highpass, w, h, 90);
+    var highpass270 = rotateGrey(full.highpass, w, h, 270);
     return [
-      {name:"global",   data:full.global,    w:w,        h:h,        psm:"11"},
-      {name:"center",   data:centre.global,  w:source.w, h:source.h, psm:"11"},
-      {name:"highpass", data:full.highpass,  w:w,        h:h,        psm:"11"}
+      {name:"global",         data:full.global,     w:w,           h:h,            psm:"11", orientation:0},
+      {name:"center",         data:centre.global,   w:source.w,    h:source.h,     psm:"11", orientation:0},
+      {name:"highpass",       data:full.highpass,   w:w,           h:h,            psm:"11", orientation:0},
+      {name:"center-90",      data:centre90.data,   w:centre90.w,  h:centre90.h,   psm:"11", orientation:90},
+      {name:"center-270",     data:centre270.data,  w:centre270.w, h:centre270.h,  psm:"11", orientation:270},
+      {name:"highpass-90",    data:highpass90.data, w:highpass90.w,h:highpass90.h, psm:"11", orientation:90},
+      {name:"highpass-270",   data:highpass270.data,w:highpass270.w,h:highpass270.h,psm:"11", orientation:270},
+      {name:"highpass-lines", data:full.highpass,   w:w,           h:h,            psm:"6",  orientation:0, onlyIfNoListed:true}
     ];
+  }
+
+  /* Which copies are still worth their OCR time, given what the
+     passes that already ran found. A listed code read upright means
+     the print is upright, so the rotated copies can only add board
+     noise; a listed code read in one rotated direction settles the
+     direction, leaving the same direction's high-pass to confirm it;
+     and the slow block-of-text pass is a last resort for scans that
+     found no listed code in any direction. */
+  function shouldRunOcrVariant(variant, completed){
+    var listed = (completed || []).filter(function(item){
+      return (item.candidates || []).some(function(c){ return c.listed; });
+    });
+    if(variant.onlyIfNoListed) return !listed.length;
+    if(!variant.orientation) return true;
+    if(listed.some(function(item){ return !item.orientation; })) return false;
+    return !listed.length || listed.some(function(item){
+      return item.orientation === variant.orientation;
+    });
   }
 
   function greyCanvas(data, w, h){
@@ -1457,10 +1587,9 @@
             Math.max(1, Math.round(cropW * cropScale)),
             Math.max(1, Math.round(cropH * cropScale)));
           URL.revokeObjectURL(url);
-          resolve(makeOcrVariants(full.grey, w, h, zoom).map(function(variant){
-            return {name:variant.name, psm:variant.psm,
-                    canvas:greyCanvas(variant.data, variant.w, variant.h)};
-          }));
+          /* Canvases are made one at a time as passes run, so the
+             copies a scan skips never cost phone memory. */
+          resolve(makeOcrVariants(full.grey, w, h, zoom));
         }catch(err){ URL.revokeObjectURL(url); reject(err); }
       };
       img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("Photo could not be opened")); };
@@ -1471,6 +1600,7 @@
   function scanTipsHtml(){
     return '<ul class="scan-tips">' +
       '<li>ချစ်ပ်နဲ့ ပိုနီးကပ်အောင် ရိုက်ပါ — စာလုံးတွေ ကြီးကြီး ပေါ်နေရပါမယ်။</li>' +
+      '<li>chip စာလုံး တည့်အောင် လှည့်ရိုက်ရင် ပိုမှန်တယ် — စာလုံးတွေ ဘယ်ကနေ ညာကို ဖတ်လို့ရအောင် ထားပါ။</li>' +
       '<li>အလင်းကောင်းတဲ့ နေရာမှာ ရိုက်ပါ၊ မှောင်နေရင် စာမပေါ်ပါ။</li>' +
       '<li>မီးရောင် တိုက်ရိုက်ပြန်ဟပ်ပြီး ပြောင်လက်နေတာ (glare) မရှိအောင် ဖုန်းကို နည်းနည်း စောင်းရိုက်ပါ။</li>' +
       '<li>ဓာတ်ပုံဘောင်တစ်ခုလုံး ချစ်ပ်တစ်ခုတည်း ပြည့်နေအောင် ထားပြီး လက်မတုန်အောင် ကိုင်ရိုက်ပါ။</li>' +
@@ -1542,8 +1672,10 @@
         html += '<button type="button" class="mono candidate' + (item.listed ? "" : " unknown") + '" data-action="pick-scan" data-code="' + esc(item.code) + '">' +
           '<span>' + esc(item.code) + '</span>' +
           (item.uncertain ? '<span class="uncertain-badge">မသေချာ</span>' : '') +
-          (item.category ? '<span class="tag">' + esc(item.category.label) + '</span><small>' + esc(kyat(item.category.price)) + '</small>'
-                         : '<small>စာရင်းထဲ မရှိသေး</small>') +
+          (item.category ? '<span class="tag">' + esc(item.category.label) + '</span><small>' + esc((item.pattern && item.pattern.label ? item.pattern.label + " · RAM မပါ · " : "") + kyat(item.category.price)) + '</small>'
+                         : item.pattern && item.pattern.label
+                           ? '<span class="tag">' + esc(item.pattern.label) + '</span><small>ဈေးအုပ်စု မရှိသေး</small>'
+                           : '<small>စာရင်းထဲ မရှိသေး</small>') +
           '</button>';
       });
       html += '</div>' + rawEditHtml(rawText);
@@ -1560,11 +1692,12 @@
       setScanStatus("OCR ပြင်ဆင်နေပါတယ် — ပထမအကြိမ်မှာ Internet လိုပါတယ်…", 5);
       return getOcrWorker().then(function(worker){
         activeWorker = worker;
-        var lists = [], texts = [];
-        /* At most three passes, and each later one only runs when
-           the ones before it found no confident listed code — a
-           clear chip is done in one pass. The candidate lists of
-           the passes that did run are merged. */
+        var lists = [], texts = [], completed = [];
+        /* A confident listed code ends the scan — a clear chip is
+           done in one pass — and shouldRunOcrVariant drops the
+           rotated and last-resort copies an earlier read has made
+           pointless. The candidate lists of the passes that did run
+           are merged. */
         function finishScan(){
           var merged = mergeCandidateLists(lists);
           /* Editable box gets the variant text that produced the
@@ -1580,24 +1713,40 @@
         function runVariant(index){
           if(index >= variants.length) return finishScan();
           var variant = variants[index];
+          if(!shouldRunOcrVariant(variant, completed)) return runVariant(index+1);
           phaseSpan = 85 / variants.length;
           phase = 10 + index * phaseSpan;
-          setScanStatus("IC စာလုံးတွေ ဖတ်နေပါတယ်… ပုံစံ " + (index+1) + "/" + variants.length, phase);
+          var label = variant.orientation ? "ပုံကို လှည့်ပြီး IC စာလုံးတွေ ဖတ်နေပါတယ်…" :
+            variant.onlyIfNoListed ? "မှိန်တဲ့စာတွေကို နောက်တစ်ပုံစံနဲ့ ဖတ်နေပါတယ်…" :
+            "IC စာလုံးတွေ ဖတ်နေပါတယ်…";
+          setScanStatus(label + " ပုံစံ " + (index+1) + "/" + variants.length, phase);
           return worker.setParameters({tessedit_pageseg_mode: variant.psm})
-            .then(function(){ return withTimeout(worker.recognize(variant.canvas), 45000); })
+            .then(function(){
+              return withTimeout(worker.recognize(greyCanvas(variant.data, variant.w, variant.h)),
+                                 variant.onlyIfNoListed ? 30000 : 45000);
+            })
             .then(function(result){
               var text = (result && result.data && result.data.text) || "";
               var candidates = extractCandidates(text);
               texts.push(text);
               lists.push(candidates);
+              completed.push({name:variant.name, orientation:variant.orientation, candidates:candidates});
               var confident = candidates.some(function(c){ return c.listed && !c.uncertain; });
               if(confident) return finishScan();
               return runVariant(index+1);
             }, function(err){
               /* One bad variant must not lose the others; a timeout
-                 still aborts, because the worker may be wedged. */
-              if(err && /timed out/.test(err.message || "")) throw err;
+                 still aborts, because the worker may be wedged. The
+                 last-resort pass is the exception: everything before
+                 it is already read, so show that instead of an error. */
+              if(err && /timed out/.test(err.message || "")){
+                if(!variant.onlyIfNoListed) throw err;
+                ocrWorkerPromise = null;
+                try{ worker.terminate(); }catch(e){}
+                return finishScan();
+              }
               texts.push(""); lists.push([]);
+              completed.push({name:variant.name, orientation:variant.orientation, candidates:[]});
               return runVariant(index+1);
             });
         }
@@ -1681,7 +1830,7 @@
   document.getElementById("installBtn").addEventListener("click",installApp);
   if(isStandalone()) markInstalled();
 
-  window.AppleLisaOCR={extractCandidates:extractCandidates,mergeCandidateLists:mergeCandidateLists,makeOcrVariants:makeOcrVariants};
+  window.AppleLisaOCR={extractCandidates:extractCandidates,mergeCandidateLists:mergeCandidateLists,makeOcrVariants:makeOcrVariants,shouldRunOcrVariant:shouldRunOcrVariant,rotateGrey:rotateGrey};
   document.getElementById("headerLogo").innerHTML=appleLogo();
   renderExamples();
   renderAll();
