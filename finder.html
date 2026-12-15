@@ -1688,7 +1688,46 @@
       }
     }
 
-    preparePhoto(file).then(function(variants){
+    function aiScan(file){
+      return new Promise(function(resolve){
+        var url=URL.createObjectURL(file); var img=new Image();
+        img.onload=function(){
+          try{
+            var longest=Math.max(img.naturalWidth,img.naturalHeight)||1;
+            var scale=longest>1280?1280/longest:1;
+            var c=document.createElement("canvas");
+            c.width=Math.max(1,Math.round(img.naturalWidth*scale));
+            c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+            c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+            URL.revokeObjectURL(url);
+            var b64=c.toDataURL("image/jpeg",0.85).split(",")[1];
+            var attempt=function(n){
+              fetch("https://applelisa-ic.poison-chit-1992.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:b64,mime:"image/jpeg"})})
+              .then(function(r){return r.json();})
+              .then(function(d){
+                if(d&&d.code) resolve(d);
+                else if(n<1) setTimeout(function(){attempt(n+1);},3000);
+                else resolve(null);
+              })
+              .catch(function(){ if(n<1) setTimeout(function(){attempt(n+1);},3000); else resolve(null); });
+            };
+            attempt(0);
+          }catch(e){ resolve(null); }
+        };
+        img.onerror=function(){ resolve(null); };
+        img.src=url;
+      });
+    }
+    setScanStatus("AI နဲ့ IC ဖတ်နေပါတယ်…", 15);
+    aiScan(file).then(function(ai){
+      if(ai&&ai.code){
+        var cands=extractCandidates(ai.code);
+        if(ai.confidence==="low") cands.forEach(function(c){c.uncertain=true;});
+        if(cands.length){ showCandidates(cands, ai.code); return null; }
+      }
+      return preparePhoto(file);
+    }).then(function(variants){
+      if(!variants) return null;
       setScanStatus("OCR ပြင်ဆင်နေပါတယ် — ပထမအကြိမ်မှာ Internet လိုပါတယ်…", 5);
       return getOcrWorker().then(function(worker){
         activeWorker = worker;
