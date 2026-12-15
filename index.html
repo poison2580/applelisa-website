@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0a0a0c" />
+<meta name="description" content="AppleLisa — IOS &amp; Android Professional Service and Training၊ မန္တလေး။ ဖုန်းပြင်၊ သင်တန်း၊ အရည်ကျိုဖုန်း/ဘုတ် ဝယ်ယူရေး နှင့် IC Group Finder။" />
+<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBhMGEwYyIsImRlc2NyaXB0aW9uIjoiQXBwbGVMaXNhIOKAlCBJT1MgJiBBbmRyb2lkIFByb2Zlc3Npb25hbCBTZXJ2aWNlIGFuZCBUcmFpbmluZywgTWFuZGFsYXkiLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImljb25zIjpbeyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiIxOTJ4MTkyIiwic3JjIjoiaWNvbi0xOTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6ImFueSBtYXNrYWJsZSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb24tNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifV0sImxhbmciOiJteSIsIm5hbWUiOiJBcHBsZUxpc2EiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJBcHBsZUxpc2EiLCJzdGFydF91cmwiOiIuLi8iLCJ0aGVtZV9jb2xvciI6IiMwYTBhMGMifQ==" />
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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" />
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="AppleLisa" />
+<title>AppleLisa — IOS &amp; Android Professional Service and Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+  :root{
+    --bg:#0a0a0c; --panel:#15151a; --panel2:#1c1c22; --line:#2e2e38;
+    --ink:#f5f3ec; --muted:#b8b4a8; --faint:#8a867c;
+    --yellow:#ffc700; --yellow-ink:#1a1400; --red:#e4032e;
+    --green:#61bb46; --orange:#f58220; --purple:#963d97; --blue:#009cde;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height:1.9; font-size:16px;
+    /* black corrugated signboard */
+    background:
+      radial-gradient(120% 480px at 50% -60px, rgba(255,199,0,.13), rgba(255,199,0,0) 62%),
+      repeating-linear-gradient(90deg, #08080a 0 7px, #141418 7px 13px, #1d1d23 13px 16px, #0c0c0f 16px 24px);
+    background-color:var(--bg);
+    padding-bottom:calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  a{color:inherit}
+  .wrap{max-width:640px; margin:0 auto; padding:0 18px}
+  svg.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* ---------- ticker ---------- */
+  .ticker{background:#111114; border-bottom:1px solid var(--line); overflow:hidden; white-space:nowrap}
+  .ticker-track{display:inline-flex; gap:0; padding:7px 0; animation:tick 34s linear infinite; will-change:transform}
+  .ticker span{padding:0 22px; font-size:13.5px; color:var(--muted); line-height:1.7}
+  .ticker b{color:var(--yellow); font-weight:700}
+  @keyframes tick{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){
+    .ticker-track{animation:none}
+    html{scroll-behavior:auto}
+  }
+  .rainbow{height:5px; background:linear-gradient(90deg, var(--green) 0 16.6%, #fdb827 16.6% 33.3%, var(--orange) 33.3% 50%, var(--red) 50% 66.6%, var(--purple) 66.6% 83.3%, var(--blue) 83.3% 100%)}
+
+  /* ---------- hero ---------- */
+  .hero{text-align:center; padding:38px 0 8px}
+  .logo-tile{
+    width:104px; height:104px; margin:0 auto 14px; border-radius:26px;
+    background:linear-gradient(160deg,#22222a,#101014);
+    border:1.5px solid #3a3a46; display:grid; place-items:center;
+    box-shadow:0 14px 34px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .logo-tile svg{width:72px;height:72px}
+  h1.brand{
+    font-family:"Fredoka","Noto Sans Myanmar",sans-serif; font-weight:700;
+    font-size:clamp(44px,11vw,64px); line-height:1.08; margin:0; letter-spacing:.5px;
+    color:var(--yellow);
+    text-shadow:0 2px 0 #b88c00, 0 5px 18px rgba(255,199,0,.25);
+  }
+  .brand-sub{margin:8px 0 0; font-size:13.5px; letter-spacing:2.2px; text-transform:uppercase; color:var(--ink); font-weight:600; line-height:1.7}
+  .hero-my{margin:14px auto 0; max-width:30em; color:var(--muted); font-size:16.5px}
+  .hero-my strong{color:var(--ink)}
+
+  /* ---------- search ---------- */
+  .search{margin:26px 0 0}
+  .search-box{
+    display:flex; align-items:center; gap:6px; background:#f7f5ee; border-radius:999px;
+    padding:5px 5px 5px 20px; box-shadow:0 10px 28px rgba(0,0,0,.5);
+  }
+  .search-box input{
+    flex:1; min-width:0; border:0; background:transparent; outline:none;
+    font:inherit; font-size:16px; color:#17171c; line-height:1.6; padding:8px 0;
+  }
+  .search-box input::placeholder{color:#7c786c}
+  .search-btn{
+    flex:none; border:0; cursor:pointer; background:#17171c; color:var(--yellow);
+    font:inherit; font-weight:700; font-size:15.5px; line-height:1.5;
+    border-radius:999px; padding:11px 22px; display:inline-flex; align-items:center; gap:7px;
+  }
+  .search-btn svg.ico{width:18px;height:18px}
+  .search-btn:active{transform:scale(.97)}
+  .search-result{margin-top:14px; text-align:left}
+  .result-card{
+    background:var(--panel); border:1.5px solid var(--yellow); border-radius:18px; padding:16px 18px;
+  }
+  .result-card .r-code{font-family:"Fredoka",sans-serif; font-size:26px; font-weight:700; color:var(--yellow); line-height:1.2}
+  .result-card .r-price{font-size:19px; font-weight:800; line-height:1.7}
+  .result-card p{margin:4px 0 0; color:var(--muted); font-size:14.5px}
+  .result-list{display:grid; gap:8px}
+  .result-row{
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 16px;
+  }
+  .result-row b{font-family:"Fredoka",sans-serif; letter-spacing:.5px; color:var(--yellow); font-size:18px}
+  .result-row span{font-weight:700}
+  .result-note{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:16px 18px; color:var(--muted)}
+  .result-note a{color:var(--yellow); font-weight:700}
+
+  .chips{display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin:18px 0 4px}
+  .chips a{
+    text-decoration:none; border:1.5px solid #454552; color:var(--ink); background:rgba(21,21,26,.75);
+    border-radius:999px; padding:7px 18px; font-size:15px; font-weight:600; line-height:1.7;
+    display:inline-flex; align-items:center; min-height:40px;
+  }
+  .chips a:active{border-color:var(--yellow); color:var(--yellow)}
+
+  /* ---------- big action cards ---------- */
+  .actions{display:grid; gap:13px; margin:26px 0 0}
+  .action{
+    display:flex; align-items:center; gap:16px; text-decoration:none;
+    border-radius:20px; padding:18px 20px; border:1.5px solid var(--line);
+    background:linear-gradient(165deg, rgba(34,34,43,.92), rgba(18,18,23,.92));
+  }
+  .action .tile{
+    width:56px; height:56px; border-radius:16px; display:grid; place-items:center; flex:none;
+    background:var(--yellow); color:var(--yellow-ink);
+  }
+  .action .tile svg.ico{width:28px;height:28px}
+  .action h2, .action h3{margin:0; font-size:20px; font-weight:800; line-height:1.65}
+  .action p{margin:0; color:var(--muted); font-size:14.5px; line-height:1.75}
+  .action .go{margin-left:auto; color:var(--faint); font-size:22px; flex:none}
+  .action.primary{background:linear-gradient(160deg,#ffd51f,#f5b800); border-color:#ffd51f; color:var(--yellow-ink)}
+  .action.primary p{color:#5c4a00}
+  .action.primary .tile{background:#17171c; color:var(--yellow)}
+  .action.primary .go{color:#7a6200}
+  .action.finder{border-color:rgba(245,130,32,.65)}
+  .action.finder .tile{background:var(--orange); color:#fff}
+  .action:active{transform:scale(.99)}
+
+  .divider{display:flex; align-items:center; gap:14px; margin:30px 0 14px; color:var(--muted); font-size:14px; font-weight:700}
+  .divider::before,.divider::after{content:""; flex:1; height:1px; background:var(--line)}
+
+  .big-phone{text-align:center; margin:26px 0 4px}
+  .big-phone a{
+    font-family:"Fredoka",sans-serif; font-weight:700; letter-spacing:1.5px;
+    font-size:clamp(34px,9.5vw,46px); color:var(--ink); text-decoration:none; line-height:1.2;
+    display:inline-block; padding:6px 10px;
+  }
+  .big-phone p{margin:2px 0 0; color:var(--muted); font-size:14.5px}
+
+  /* ---------- sections ---------- */
+  section{margin-top:52px; scroll-margin-top:18px}
+  .sec-head{margin-bottom:18px}
+  .sec-head h2{margin:0; font-size:27px; font-weight:800; line-height:1.65}
+  .sec-head h2 .y{color:var(--yellow)}
+  .sec-head p{margin:4px 0 0; color:var(--muted)}
+
+  .service{
+    display:flex; gap:16px; background:rgba(21,21,26,.88); border:1px solid var(--line);
+    border-radius:20px; padding:20px; margin-bottom:13px;
+  }
+  .service .tile{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;flex:none;color:#101013}
+  .service .tile svg.ico{width:27px;height:27px}
+  .tile.t-yellow{background:var(--yellow)} .tile.t-blue{background:var(--blue); color:#fff} .tile.t-green{background:var(--green); color:#fff}
+  .service h3{margin:0; font-size:19px; font-weight:800; line-height:1.7}
+  .service p{margin:3px 0 0; color:var(--muted); font-size:15.5px}
+  .service .call-link{color:var(--yellow); font-weight:700; text-decoration:none; display:inline-block; padding:4px 0}
+
+  /* IC finder + table */
+  .finder-card{
+    border:1.5px solid rgba(255,199,0,.55); border-radius:22px; padding:22px 20px;
+    background:linear-gradient(170deg, rgba(38,32,10,.85), rgba(18,18,23,.94) 55%);
+  }
+  .finder-card h3{margin:0; font-size:21px; font-weight:800; line-height:1.7; display:flex; align-items:center; gap:11px}
+  .finder-card h3 svg.ico{color:var(--yellow); width:28px;height:28px}
+  .finder-card p{color:var(--muted); margin:8px 0 0}
+  .finder-feats{display:grid; gap:4px; margin:12px 0 0; padding:0; list-style:none}
+  .finder-feats li{display:flex; gap:10px; align-items:flex-start; color:var(--ink); font-size:15.5px}
+  .finder-feats svg.ico{width:19px;height:19px;color:var(--yellow); margin-top:7px}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:9px; text-decoration:none;
+    font-weight:800; font-size:16.5px; line-height:1.6; border-radius:999px; padding:13px 26px; min-height:52px;
+  }
+  .btn-yellow{background:var(--yellow); color:var(--yellow-ink)}
+  .btn-ghost{border:1.5px solid #454552; color:var(--ink)}
+  .btn:active{transform:scale(.98)}
+  .finder-card .btn{margin-top:18px; width:100%}
+
+  .table-card{margin-top:16px; background:rgba(21,21,26,.92); border:1px solid var(--line); border-radius:22px; padding:20px 16px 14px}
+  .table-card h3{margin:0 4px; font-size:18.5px; font-weight:800; line-height:1.7}
+  .table-card .t-note{margin:2px 4px 12px; color:var(--faint); font-size:13.5px; line-height:1.8}
+  table{width:100%; border-collapse:collapse; font-size:15.5px}
+  th,td{padding:11px 6px; text-align:right; border-top:1px solid var(--line); white-space:nowrap}
+  th{color:var(--faint); font-size:13px; font-weight:700; border-top:0; line-height:1.6}
+  th:first-child, td:first-child{text-align:left; padding-left:8px}
+  td:last-child, th:last-child{padding-right:8px}
+  td.g{font-family:"Fredoka",sans-serif; font-weight:700; font-size:19px; color:var(--yellow); letter-spacing:.5px}
+  td .code{display:block; font-size:11.5px; color:var(--faint); font-family:"Fredoka",sans-serif; letter-spacing:1px; line-height:1.3}
+  td .amt{font-weight:700; line-height:1.5}
+  .table-foot{margin:12px 4px 4px; color:var(--muted); font-size:14px; line-height:1.85}
+
+  /* scrap banner */
+  .scrap{
+    border-radius:26px; overflow:hidden; border:1.5px solid #3a3a46; text-align:center;
+    background:
+      radial-gradient(90% 300px at 50% 0%, rgba(228,3,46,.35), rgba(228,3,46,0) 65%),
+      linear-gradient(180deg,#1b1b21,#0e0e12);
+    padding:34px 20px 30px;
+  }
+  .scrap .l1{margin:0; font-size:clamp(34px,9.5vw,48px); font-weight:800; line-height:1.55; color:var(--yellow); text-shadow:0 3px 0 rgba(0,0,0,.65)}
+  .scrap .l2{margin:0; font-size:clamp(30px,8.5vw,42px); font-weight:800; line-height:1.55; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.65)}
+  .scrap .l3{
+    display:inline-block; margin:16px 0 0; background:var(--yellow); color:var(--yellow-ink);
+    font-weight:800; font-size:clamp(18px,5.2vw,23px); line-height:1.6;
+    padding:7px 22px; border-radius:10px; transform:rotate(-1.2deg);
+  }
+  .badges{display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin:24px 0 0}
+  .badge{
+    display:inline-flex; align-items:center; gap:7px; background:var(--red); color:#fff;
+    font-weight:800; font-size:16.5px; line-height:1.6; padding:7px 18px; border-radius:10px;
+  }
+  .badge svg.ico{width:18px;height:18px;color:var(--yellow); stroke-width:3}
+  .badge:nth-child(odd){transform:rotate(-1.4deg)} .badge:nth-child(even){transform:rotate(1.2deg)}
+  .scrap .l4{margin:26px 0 0; font-size:clamp(22px,6.4vw,30px); font-weight:800; line-height:1.65}
+  .scrap .l4 .y{color:var(--yellow)}
+  .scrap p.sub{color:var(--muted); margin:10px auto 0; max-width:28em; font-size:15.5px}
+  .scrap .btn{margin-top:20px}
+
+  /* steps */
+  .steps{display:grid; gap:0; margin:0; padding:0; list-style:none}
+  .steps li{display:flex; gap:17px; position:relative; padding-bottom:26px}
+  .steps li:last-child{padding-bottom:0}
+  .steps li::before{content:""; position:absolute; left:22px; top:52px; bottom:4px; width:2px; background:var(--line)}
+  .steps li:last-child::before{display:none}
+  .steps .n{
+    width:46px; height:46px; border-radius:50%; flex:none; display:grid; place-items:center; z-index:1;
+    background:#17171c; border:2px solid var(--yellow); color:var(--yellow);
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:19px;
+  }
+  .steps h3{margin:2px 0 0; font-size:18px; font-weight:800; line-height:1.7}
+  .steps p{margin:2px 0 0; color:var(--muted); font-size:15.5px}
+
+  /* FAQ */
+  details{background:rgba(21,21,26,.88); border:1px solid var(--line); border-radius:18px; margin-bottom:11px; overflow:hidden}
+  summary{
+    cursor:pointer; list-style:none; padding:16px 20px; font-weight:700; font-size:16.5px; line-height:1.75;
+    display:flex; align-items:center; gap:12px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .plus{margin-left:auto; color:var(--yellow); font-family:"Fredoka",sans-serif; font-size:22px; flex:none; transition:transform .2s}
+  details[open] summary .plus{transform:rotate(45deg)}
+  details .a{padding:0 20px 18px; color:var(--muted); font-size:15.5px}
+  details .a a{color:var(--yellow); font-weight:700}
+
+  /* install */
+  .install{display:grid; gap:13px}
+  @media (min-width:560px){ .install{grid-template-columns:1fr 1fr} }
+  .install-card{background:rgba(21,21,26,.88); border:1px solid var(--line); border-radius:20px; padding:20px}
+  .install-card h3{margin:0 0 8px; font-size:17.5px; font-weight:800; line-height:1.7; display:flex; gap:10px; align-items:center}
+  .install-card h3 svg.ico{color:var(--yellow)}
+  .install-card ol{margin:0; padding-left:22px; color:var(--muted); font-size:15px}
+  .install-card li{margin-bottom:5px}
+  .install-card b{color:var(--ink)}
+
+  /* contact / footer */
+  .contact-card{
+    background:linear-gradient(170deg, rgba(34,34,43,.95), rgba(16,16,20,.95));
+    border:1.5px solid #3a3a46; border-radius:24px; padding:26px 22px; text-align:center;
+  }
+  .contact-card .logo-tile{width:74px;height:74px;border-radius:20px;margin-bottom:10px}
+  .contact-card .logo-tile svg{width:52px;height:52px}
+  .contact-card .brand{font-family:"Fredoka",sans-serif; font-weight:700; font-size:32px; color:var(--yellow); line-height:1.15; margin:0}
+  .contact-card .brand-sub{font-size:11px; letter-spacing:1.8px}
+  .contact-rows{margin:20px 0 4px; display:grid; gap:10px; text-align:left}
+  .contact-row{display:flex; gap:13px; align-items:flex-start; background:rgba(10,10,12,.55); border:1px solid var(--line); border-radius:16px; padding:14px 17px; text-decoration:none}
+  .contact-row svg.ico{color:var(--yellow); margin-top:6px}
+  .contact-row .k{font-size:13px; color:var(--faint); line-height:1.6; display:block}
+  .contact-row .v{font-weight:700; font-size:16.5px; line-height:1.75; display:block}
+  .contact-row .v.num{font-family:"Fredoka",sans-serif; letter-spacing:1px; font-size:20px}
+  footer{text-align:center; color:var(--faint); font-size:13.5px; padding:34px 18px 10px; line-height:1.9}
+  footer .rainbow{max-width:220px; margin:0 auto 16px; border-radius:99px}
+
+  /* sticky call bar */
+  .callbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:20;
+    background:rgba(13,13,17,.92); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  .callbar-in{max-width:640px; margin:0 auto; display:flex; gap:10px}
+  .callbar a{
+    flex:1; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
+    border-radius:999px; font-weight:800; font-size:15.5px; line-height:1.5; padding:12px 10px; min-height:50px;
+  }
+  .callbar .c-call{background:var(--yellow); color:var(--yellow-ink); flex:1.35}
+  .callbar .c-finder{border:1.5px solid rgba(245,130,32,.7); color:var(--ink)}
+  .callbar svg.ico{width:19px;height:19px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.77 3.77z"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9.5 12 4.5l10 5-10 5z"/><path d="M6 12v4.5c0 1.7 2.7 3 6 3s6-1.3 6-3V12"/><path d="M22 9.5V15"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10.5" y="10.5" width="3" height="3" rx=".6"/><path d="M9.5 7V3.5M14.5 7V3.5M9.5 20.5V17M14.5 20.5V17M7 9.5H3.5M7 14.5H3.5M20.5 9.5H17M20.5 14.5H17"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s-7-5.6-7-11.2a7 7 0 0 1 14 0C19 15.9 12 21.5 12 21.5z"/><circle cx="12" cy="10.2" r="2.6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5h2.6L8.6 5h6.8l2 3.5H20a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5z"/><circle cx="12" cy="13.5" r="3.4"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M5.8 9.2h.01M18.2 14.8h.01"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.5 10.5 8.5-7.5 8.5 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 100 100">
+    <clipPath id="apple-clip"><path d="M50 34C44.5 25.5 32.5 21 22.5 27 8.5 35.4 6.5 57 14.5 75c6 13.6 15.6 21.4 25.4 18.6C44.7 92.2 47.4 91.4 50 91.4s5.3.8 10.1 2.2C69.9 96.4 79.5 88.6 85.5 75 93.5 57 91.5 35.4 77.5 27 67.5 21 55.5 25.5 50 34z"/></clipPath>
+    <path d="M50 30c-.6-8.4 3.4-15.6 10.6-19.4 1.4 8-2 15.8-10.6 19.4z" fill="#61bb46"/>
+    <g clip-path="url(#apple-clip)">
+      <rect x="0" y="18" width="100" height="13.5" fill="#61bb46"/>
+      <rect x="0" y="31.5" width="100" height="13.5" fill="#fdb827"/>
+      <rect x="0" y="45" width="100" height="13.5" fill="#f58220"/>
+      <rect x="0" y="58.5" width="100" height="13.5" fill="#e4032e"/>
+      <rect x="0" y="72" width="100" height="13.5" fill="#963d97"/>
+      <rect x="0" y="85.5" width="100" height="14.5" fill="#009cde"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <span><b>အရည်ကျို</b> ဖုန်းစုတ် ဖုန်းပျက် ဈေးကောင်းပေးပြီး ဝယ်ပါတယ်</span>
+    <span><b>IC Group Finder</b> ဓာတ်ပုံရိုက်ပြီး IC code ဖတ်လို့ရပါပြီ</span>
+    <span><b>ဖုန်းပြင်</b> iOS &amp; Android Professional Service</span>
+    <span><b>သင်တန်း</b> ဖုန်းပြင်ပညာ သင်ယူလိုသူများအတွက်</span>
+    <span><b>ဆက်သွယ်ရန်</b> 09754000757 · ၅၆ လမ်း၊ မန္တလေး</span>
+  </div>
+</div>
+<div class="rainbow"></div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="logo-tile"><svg role="img" aria-label="AppleLisa သက်တံ့ပန်းသီး အမှတ်အသား"><use href="#i-apple"/></svg></div>
+    <h1 class="brand">Apple Lisa</h1>
+    <p class="brand-sub">IOS &amp; Android Professional<br />Service and Training</p>
+    <p class="hero-my"><strong>ဖုန်းပြင် · သင်တန်း<br />အရည်ကျိုဖုန်း/ဘုတ် ဝယ်ယူရေး</strong><br />မန္တလေးမြို့</p>
+
+    <form class="search" id="icSearch" autocomplete="off">
+      <div class="search-box">
+        <input id="icInput" type="search" inputmode="search" autocapitalize="characters" spellcheck="false"
+               placeholder="IC group — ဥပမာ 705A" aria-label="IC group ရှာရန်" />
+        <button class="search-btn" type="submit"><svg class="ico"><use href="#i-search"/></svg>ရှာမယ်</button>
+      </div>
+      <div class="search-result" id="searchResult" aria-live="polite"></div>
+    </form>
+
+    <nav class="chips" aria-label="အပိုင်းများ">
+      <a href="#services">ဝန်ဆောင်မှု</a>
+      <a href="#finder">IC Finder</a>
+      <a href="#prices">ခန့်မှန်းဈေး</a>
+      <a href="#scrap">အရည်ကျို</a>
+      <a href="#faq">မေးခွန်းများ</a>
+      <a href="#contact">ဆက်သွယ်ရန်</a>
+    </nav>
+  </header>
+
+  <!-- QUICK ACTIONS -->
+  <div class="actions">
+    <a class="action primary" href="tel:+959754000757">
+      <span class="tile"><svg class="ico"><use href="#i-cash"/></svg></span>
+      <span>
+        <h2>အရည်ကျိုဖုန်း ရောင်းရန်</h2>
+        <p>ဖုန်းစုတ် · ဘုတ် · IC — ဈေးကောင်းပေးပြီး ဝယ်ပါတယ်</p>
+      </span>
+      <span class="go">›</span>
+    </a>
+    <a class="action" href="#services">
+      <span class="tile"><svg class="ico"><use href="#i-wrench"/></svg></span>
+      <span>
+        <h3>ဝန်ဆောင်မှုများ</h3>
+        <p>iOS / Android ဖုန်းပြင် · သင်တန်း</p>
+      </span>
+      <span class="go">›</span>
+    </a>
+    <a class="action" href="#contact">
+      <span class="tile"><svg class="ico"><use href="#i-phone"/></svg></span>
+      <span>
+        <h3>ဆက်သွယ်ရန်</h3>
+        <p>ဖုန်း 09754000757 · ၅၆ လမ်း၊ မန္တလေး</p>
+      </span>
+      <span class="go">›</span>
+    </a>
+  </div>
+
+  <div class="divider">Technician များအတွက်</div>
+
+  <div class="actions" style="margin-top:0">
+    <a class="action finder" href="finder.html" target="_blank" rel="noopener">
+      <span class="tile"><svg class="ico"><use href="#i-chip"/></svg></span>
+      <span>
+        <h3>AppleLisa IC Group Finder</h3>
+        <p>IC code ရိုက်ထည့် ဒါမှမဟုတ် ဓာတ်ပုံရိုက်ဖတ်ပြီး group နဲ့ ခန့်မှန်းဈေး ကြည့်ရန်</p>
+      </span>
+      <span class="go">›</span>
+    </a>
+  </div>
+
+  <div class="big-phone">
+    <a href="tel:+959754000757">09754000757</a>
+    <p>ဖုန်းဆက်ရန် နှိပ်ပါ</p>
+  </div>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="sec-head">
+      <h2>ဆိုင်ရဲ့ <span class="y">ဝန်ဆောင်မှုများ</span></h2>
+      <p>ဆိုင်းဘုတ်ပေါ်ကအတိုင်း — ပြင်တာ၊ သင်ပေးတာ၊ အရည်ကျိုဝယ်တာ သုံးမျိုးလုံး တစ်နေရာတည်းမှာ။</p>
+    </div>
+
+    <article class="service">
+      <span class="tile t-yellow"><svg class="ico"><use href="#i-wrench"/></svg></span>
+      <div>
+        <h3>iOS &amp; Android ဖုန်းပြင်ဝန်ဆောင်မှု</h3>
+        <p>iPhone နဲ့ Android ဖုန်းတွေ ပြင်ဆင်ပေးတဲ့ Professional Service ပါ။ ဖုန်းမှာ ဖြစ်နေတဲ့ ပြဿနာကို ပြောပြပြီး အရင် မေးမြန်းနိုင်ပါတယ်။</p>
+        <a class="call-link" href="tel:+959754000757">ဖုန်းဆက်မေးရန် ›</a>
+      </div>
+    </article>
+
+    <article class="service">
+      <span class="tile t-blue"><svg class="ico"><use href="#i-cap"/></svg></span>
+      <div>
+        <h3>ဖုန်းပြင်သင်တန်း (Training)</h3>
+        <p>ဖုန်းပြင်ပညာကို လက်တွေ့ သင်ယူလိုသူများအတွက် သင်တန်းရှိပါတယ်။ အတန်းချိန်နဲ့ အသေးစိတ်ကို ဆိုင်ဖုန်းနံပါတ်ကို ဆက်ပြီး မေးပါ။</p>
+        <a class="call-link" href="tel:+959754000757">သင်တန်းအကြောင်း မေးရန် ›</a>
+      </div>
+    </article>
+
+    <article class="service">
+      <span class="tile t-green"><svg class="ico"><use href="#i-cash"/></svg></span>
+      <div>
+        <h3>အရည်ကျို ဝယ်ယူရေး</h3>
+        <p>သုံးမရတော့တဲ့ ဖုန်းစုတ်၊ ဖုန်းပျက်၊ ဆားကစ်ဘုတ်နဲ့ IC တွေကို group အလိုက် ဈေးကောင်းပေးပြီး ဝယ်ပါတယ်။ ခန့်မှန်းဈေးတွေကို အောက်မှာ ကြည့်နိုင်ပါတယ်။</p>
+        <a class="call-link" href="#prices">ခန့်မှန်းဈေး ကြည့်ရန် ›</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- IC FINDER + PRICES -->
+  <section id="finder">
+    <div class="sec-head">
+      <h2>IC Group <span class="y">Finder</span></h2>
+      <p>ဘုတ်ပေါ်က IC ဟာ ဘယ် group လဲ၊ ခန့်မှန်း ဘယ်လောက်တန်လဲ ကိုယ်တိုင် စစ်ကြည့်နိုင်ပါတယ်။</p>
+    </div>
+
+    <div class="finder-card">
+      <h3><svg class="ico"><use href="#i-chip"/></svg>AppleLisa IC Group Finder</h3>
+      <ul class="finder-feats">
+        <li><svg class="ico"><use href="#i-camera"/></svg><span><b>ဓာတ်ပုံရိုက်ပြီး IC ဖတ်မယ်</b> — chip ကို အနီးကပ် ရိုက်လိုက်ရင် code ကို ဖတ်ပေးပါတယ်။</span></li>
+        <li><svg class="ico"><use href="#i-search"/></svg><span>Code ကို လက်နဲ့ ရိုက်ထည့်ပြီးလည်း group ရှာလို့ရပါတယ်။</span></li>
+        <li><svg class="ico"><use href="#i-cash"/></svg><span>Group၊ tier နဲ့ ခန့်မှန်းဈေးကို တန်းပြပေးပါတယ်။</span></li>
+      </ul>
+      <p>ပထမဆုံးအကြိမ် ဓာတ်ပုံဖတ်တဲ့ feature အတွက် Internet လိုပါတယ်။</p>
+      <a class="btn btn-yellow" href="finder.html" target="_blank" rel="noopener">
+        <svg class="ico"><use href="#i-chip"/></svg>IC Finder ဖွင့်မယ်
+      </a>
+    </div>
+
+    <div class="table-card" id="prices" style="scroll-margin-top:18px">
+      <h3>Group အလိုက် ခန့်မှန်းဈေး</h3>
+      <p class="t-note">ဈေးနှုန်းများ ကျပ်ဖြင့် ဖော်ပြထားပြီး ခန့်မှန်းဈေးသာ ဖြစ်ပါတယ်။</p>
+      <table>
+        <thead>
+          <tr><th>Group</th><th>A tier</th><th>B tier</th><th>C tier</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="g">705</td>
+            <td><span class="code">705A</span><span class="amt">115,000</span></td>
+            <td><span class="code">705B</span><span class="amt">105,000</span></td>
+            <td><span class="code">705C</span><span class="amt">95,000</span></td>
+          </tr>
+          <tr>
+            <td class="g">515</td>
+            <td><span class="code">515A</span><span class="amt">85,000</span></td>
+            <td><span class="code">515B</span><span class="amt">75,000</span></td>
+            <td><span class="code">515C</span><span class="amt">62,000</span></td>
+          </tr>
+          <tr>
+            <td class="g">614</td>
+            <td><span class="code">614A</span><span class="amt">36,000</span></td>
+            <td><span class="code">614B</span><span class="amt">28,000</span></td>
+            <td><span class="code">614C</span><span class="amt">18,000</span></td>
+          </tr>
+          <tr>
+            <td class="g">16</td>
+            <td><span class="code">16A</span><span class="amt">18,000</span></td>
+            <td><span class="code">16B</span><span class="amt">14,000</span></td>
+            <td><span class="code">16C</span><span class="amt">10,000</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="table-foot">ဈေးကွက်အပေါ် မူတည်ပြီး ဈေးတွေ ပြောင်းလဲနိုင်ပါတယ်။ အတိအကျဈေးကိုတော့ ပစ္စည်းကို စစ်ဆေးပြီးမှ ပြောပေးနိုင်တာမို့ မရောင်းခင် ဖုန်းဆက် အတည်ပြုပေးပါ။</p>
+    </div>
+  </section>
+
+  <!-- SCRAP BANNER -->
+  <section id="scrap">
+    <div class="scrap">
+      <p class="l1">ဖုန်းစုတ် ဖုန်းပျက်</p>
+      <p class="l2">အကွဲ အပျက်</p>
+      <span class="l3">သုံးမရတာတွေ ဝယ်မယ်ဗျ</span>
+      <div class="badges">
+        <span class="badge"><svg class="ico"><use href="#i-check"/></svg>ရေဝင်</span>
+        <span class="badge"><svg class="ico"><use href="#i-check"/></svg>မှန်ကွဲ</span>
+        <span class="badge"><svg class="ico"><use href="#i-check"/></svg>ပါဝါသေ</span>
+        <span class="badge"><svg class="ico"><use href="#i-check"/></svg>ပြင်မရ</span>
+      </div>
+      <p class="l4">ဈေးကောင်းပေးပြီး<br /><span class="y">ဝယ်ပါတယ်ခင်ဗျ</span></p>
+      <p class="sub">အိမ်မှာ ဒီအတိုင်း ထားထားတဲ့ ဖုန်းအပျက်တွေ၊ ဘုတ်တွေ ရှိရင် ဆိုင်ကို ယူလာခဲ့ပါ။ IC group အလိုက် စစ်ဆေးပြီး ဈေးပြောပေးပါမယ်။</p>
+      <a class="btn btn-yellow" href="tel:+959754000757"><svg class="ico"><use href="#i-phone"/></svg>09754000757 ကို ဆက်မယ်</a>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="sec-head">
+      <h2>ဘယ်လို <span class="y">ရောင်းရမလဲ</span></h2>
+    </div>
+    <ol class="steps">
+      <li>
+        <span class="n">1</span>
+        <div>
+          <h3>ဖုန်းဆက်ပါ ဒါမှမဟုတ် ဆိုင်ကို ယူလာပါ</h3>
+          <p>09754000757 ကို ဆက်ပြီး ဘာပစ္စည်းတွေ ရှိလဲ အရင် ပြောပြနိုင်ပါတယ်။ IC code သိရင် IC Finder မှာ ကိုယ်တိုင် အရင် စစ်ကြည့်လို့လည်း ရပါတယ်။</p>
+        </div>
+      </li>
+      <li>
+        <span class="n">2</span>
+        <div>
+          <h3>စစ်ဆေးပြီး ဈေးပြောပေးပါမယ်</h3>
+          <p>ဘုတ်နဲ့ IC တွေကို group အလိုက် စစ်ဆေးပြီး ဈေးကို ရှင်းရှင်းလင်းလင်း ပြောပေးပါတယ်။</p>
+        </div>
+      </li>
+      <li>
+        <span class="n">3</span>
+        <div>
+          <h3>သဘောတူရင် ဝယ်ယူပေးပါမယ်</h3>
+          <p>ဈေး သဘောတူပြီဆိုရင် ဈေးကောင်းပေးပြီး ဝယ်ယူပေးပါတယ်။</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="sec-head">
+      <h2>မေးလေ့ရှိသော <span class="y">မေးခွန်းများ</span></h2>
+    </div>
+
+    <details>
+      <summary>သုံးမရတဲ့ဖုန်းတွေ ဘာတွေ ဝယ်တာလဲ?<span class="plus">+</span></summary>
+      <div class="a">ရေဝင်တာ၊ မှန်ကွဲတာ၊ ပါဝါသေနေတာ၊ ပြင်မရတော့တာတွေ အပါအဝင် ဖုန်းစုတ် ဖုန်းပျက်၊ ဆားကစ်ဘုတ်နဲ့ IC တွေကို အရည်ကျိုအတွက် ဝယ်ပါတယ်။</div>
+    </details>
+
+    <details>
+      <summary>ဈေးက ဘယ်လို သတ်မှတ်တာလဲ?<span class="plus">+</span></summary>
+      <div class="a">ဘုတ်ပေါ်က IC ရဲ့ group နဲ့ tier အပေါ် မူတည်ပါတယ်။ အပေါ်က <a href="#prices">ခန့်မှန်းဈေး ဇယား</a>မှာ အကြမ်းဖျင်း ကြည့်နိုင်ပြီး အတိအကျဈေးကိုတော့ ပစ္စည်းကို စစ်ဆေးပြီးမှ ပြောပေးနိုင်ပါတယ်။ ဈေးကွက်အပေါ် မူတည်ပြီး ဈေးပြောင်းလဲနိုင်ပါတယ်။</div>
+    </details>
+
+    <details>
+      <summary>IC code မသိရင် ဘယ်လို လုပ်ရမလဲ?<span class="plus">+</span></summary>
+      <div class="a"><a href="finder.html" target="_blank" rel="noopener">IC Group Finder</a> မှာ chip ကို ဓာတ်ပုံရိုက်ပြီး code ဖတ်ကြည့်နိုင်ပါတယ်။ မရရင် ဆိုင်ကို ဒီအတိုင်း ယူလာခဲ့ပါ — ကျွန်တော်တို့ စစ်ပေးပါမယ်။</div>
+    </details>
+
+    <details>
+      <summary>ဖုန်းပြင်ချင်တာ၊ သင်တန်း တက်ချင်တာဆိုရင်ရော?<span class="plus">+</span></summary>
+      <div class="a">iOS နဲ့ Android ဖုန်းပြင်ဝန်ဆောင်မှုရော၊ ဖုန်းပြင်သင်တန်းပါ ရှိပါတယ်။ အသေးစိတ်ကို <a href="tel:+959754000757">09754000757</a> ကို ဆက်ပြီး မေးပါ။</div>
+    </details>
+
+    <details>
+      <summary>ဆိုင်က ဘယ်မှာ ရှိတာလဲ?<span class="plus">+</span></summary>
+      <div class="a">၅၆ လမ်း၊ ၁၁၀ လမ်း နှင့် ၁၁၀A လမ်း ကြား၊ မန္တလေးမြို့မှာ ရှိပါတယ်။ မလာခင် ဖုန်းဆက်ထားရင် ပိုအဆင်ပြေပါတယ်။</div>
+    </details>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="install">
+    <div class="sec-head">
+      <h2>Home Screen ပေါ် <span class="y">တင်ထားနည်း</span></h2>
+      <p>ဒီ page ကို ဖုန်း Home Screen ပေါ် တင်ထားလိုက်ရင် app လိုမျိုး တစ်ချက်နှိပ်ရုံနဲ့ ဖွင့်လို့ရပါမယ်။</p>
+    </div>
+    <div class="install">
+      <div class="install-card">
+        <h3><svg class="ico"><use href="#i-home"/></svg>iPhone (Safari)</h3>
+        <ol>
+          <li>ဒီ page ကို <b>Safari</b> မှာ ဖွင့်ပါ။</li>
+          <li>အောက်က <b>Share</b> ခလုတ် (မြှားပါတဲ့ လေးထောင့်ကွက်) ကို နှိပ်ပါ။</li>
+          <li><b>Add to Home Screen</b> ကို ရွေးပါ။</li>
+          <li>နာမည်ကို <b>AppleLisa</b> လို့ ထားပြီး <b>Add</b> နှိပ်ပါ။</li>
+        </ol>
+      </div>
+      <div class="install-card">
+        <h3><svg class="ico"><use href="#i-home"/></svg>Android (Chrome)</h3>
+        <ol>
+          <li>ဒီ page ကို <b>Chrome</b> မှာ ဖွင့်ပါ။</li>
+          <li>ညာဘက်အပေါ်က <b>⋮</b> menu ကို နှိပ်ပါ။</li>
+          <li><b>Add to Home screen</b> ဒါမှမဟုတ် <b>Install app</b> ကို ရွေးပါ။</li>
+          <li><b>Install / Add</b> နှိပ်လိုက်ရင် Home Screen ပေါ် ရောက်ပါပြီ။</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-card">
+      <div class="logo-tile"><svg aria-hidden="true"><use href="#i-apple"/></svg></div>
+      <p class="brand">Apple Lisa</p>
+      <p class="brand-sub">IOS &amp; Android Professional Service and Training</p>
+      <div class="contact-rows">
+        <a class="contact-row" href="tel:+959754000757">
+          <svg class="ico"><use href="#i-phone"/></svg>
+          <span><span class="k">ဖုန်းနံပါတ် — ဆက်ရန် နှိပ်ပါ</span><span class="v num">09754000757</span></span>
+        </a>
+        <div class="contact-row">
+          <svg class="ico"><use href="#i-pin"/></svg>
+          <span><span class="k">လိပ်စာ</span><span class="v">၅၆ လမ်း၊ ၁၁၀ လမ်း နှင့် ၁၁၀A လမ်း ကြား၊ မန္တလေးမြို့</span></span>
+        </div>
+        <a class="contact-row" href="finder.html" target="_blank" rel="noopener">
+          <svg class="ico"><use href="#i-chip"/></svg>
+          <span><span class="k">Technician များအတွက်</span><span class="v">AppleLisa IC Group Finder</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="rainbow"></div>
+  AppleLisa — ဖုန်းပြင် · သင်တန်း · အရည်ကျို ဝယ်ယူရေး<br />
+  ၅၆ လမ်း၊ မန္တလေး · 09754000757
+</footer>
+
+<div class="callbar">
+  <div class="callbar-in">
+    <a class="c-call" href="tel:+959754000757"><svg class="ico"><use href="#i-phone"/></svg>ဖုန်းဆက်မယ်</a>
+    <a class="c-finder" href="finder.html" target="_blank" rel="noopener"><svg class="ico"><use href="#i-chip"/></svg>IC Finder</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  // duplicate ticker content once so the loop is seamless
+  var track = document.getElementById('tickerTrack');
+  track.innerHTML += track.innerHTML;
+
+  var PRICES = {
+    '705A':115000,'705B':105000,'705C':95000,
+    '515A':85000,'515B':75000,'515C':62000,
+    '614A':36000,'614B':28000,'614C':18000,
+    '16A':18000,'16B':14000,'16C':10000
+  };
+  var FINDER = 'finder.html';
+  var form = document.getElementById('icSearch');
+  var input = document.getElementById('icInput');
+  var out = document.getElementById('searchResult');
+
+  function fmt(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function esc(s){ return s.replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  function render(){
+    var q = input.value.toUpperCase().replace(/[\s\-_]/g,'');
+    if(!q){ out.innerHTML = ''; return; }
+    if(PRICES.hasOwnProperty(q)){
+      out.innerHTML =
+        '<div class="result-card">' +
+          '<div class="r-code">' + q + '</div>' +
+          '<div class="r-price">ခန့်မှန်းဈေး ' + fmt(PRICES[q]) + ' ကျပ်</div>' +
+          '<p>ဈေးကွက်အပေါ် မူတည်ပြီး ပြောင်းလဲနိုင်ပါတယ်။ အတိအကျကို 09754000757 ကို ဆက်မေးပါ။</p>' +
+        '</div>';
+      return;
+    }
+    var keys = Object.keys(PRICES).filter(function(k){ return k.indexOf(q) === 0; });
+    if(keys.length){
+      out.innerHTML = '<div class="result-list">' + keys.map(function(k){
+        return '<div class="result-row"><b>' + k + '</b><span>' + fmt(PRICES[k]) + ' ကျပ်</span></div>';
+      }).join('') + '</div>';
+      return;
+    }
+    out.innerHTML =
+      '<div class="result-note">“' + esc(input.value.trim()) + '” ဆိုတဲ့ group ကို ဒီ ခန့်မှန်းဈေး ဇယားထဲမှာ မတွေ့ပါ။ ' +
+      'IC code အပြည့်အစုံ ဖြစ်နေရင် <a href="' + FINDER + '" target="_blank" rel="noopener">IC Group Finder</a> မှာ စစ်ကြည့်ပါ၊ ' +
+      'ဒါမှမဟုတ် 09754000757 ကို ဆက်မေးပါ။</div>';
+  }
+
+  form.addEventListener('submit', function(e){ e.preventDefault(); render(); input.blur(); });
+  input.addEventListener('input', render);
+})();
+</script>
+</body>
+</html>
