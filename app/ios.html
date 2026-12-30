@@ -69,12 +69,22 @@ small{color:#888}
 #splash .my{font-size:19px}
 .hintcard{background:#fff8e1;border:1px solid #f5c518;border-radius:14px;padding:14px;margin:12px 0;font-size:15px;line-height:1.7}
 .hintcard button{margin-top:8px}
+
+/* wallpaper background */
+html{background:#0b0b0d}
+body{background:radial-gradient(120% 60% at 50% 0%,rgba(255,196,0,.14),transparent 60%),repeating-linear-gradient(90deg,#151517 0 12px,#0b0b0d 12px 24px);background-attachment:fixed;min-height:100vh;position:relative}
+body:before{content:"";position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22a%22%3E%3Cpath%20d%3D%22M50%2030c-3-6-9-9-15-8C24%2024%2016%2034%2016%2047c0%2016%2012%2034%2022%2034%204%200%207-2%2012-2s8%202%2012%202c10%200%2022-18%2022-34%200-13-8-23-19-25-6-1-12%202-15%208z%22/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path%3D%22url%28%23a%29%22%3E%3Crect%20x%3D%220%22%20y%3D%2218%22%20width%3D%22100%22%20height%3D%2213%22%20fill%3D%22%2339b54a%22/%3E%3Crect%20x%3D%220%22%20y%3D%2231%22%20width%3D%22100%22%20height%3D%2213%22%20fill%3D%22%23f5c518%22/%3E%3Crect%20x%3D%220%22%20y%3D%2244%22%20width%3D%22100%22%20height%3D%2213%22%20fill%3D%22%23f68b1f%22/%3E%3Crect%20x%3D%220%22%20y%3D%2257%22%20width%3D%22100%22%20height%3D%2213%22%20fill%3D%22%23ed1c24%22/%3E%3Crect%20x%3D%220%22%20y%3D%2270%22%20width%3D%22100%22%20height%3D%2213%22%20fill%3D%22%2392278f%22/%3E%3Crect%20x%3D%220%22%20y%3D%2283%22%20width%3D%22100%22%20height%3D%2217%22%20fill%3D%22%2300adef%22/%3E%3C/g%3E%3Cpath%20d%3D%22M52%2024c0-8%205-14%2013-16%200%209-5%2015-13%2016z%22%20fill%3D%22%2339b54a%22/%3E%3C/svg%3E") center 38%/min(78vw,380px) no-repeat;opacity:.10;pointer-events:none;z-index:0}
+body:after{content:"Apple Lisa";position:fixed;left:0;right:0;top:calc(38% + min(40vw,195px));text-align:center;color:#ffc400;font-size:34px;font-weight:900;letter-spacing:.5px;opacity:.10;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1}
+h1{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.topbar .sub,p.sub{color:#cfcfcf}
+.card,details,.quick button,.iconbtn{background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.brand .created{color:#ffc400;font-size:19px;font-weight:800;letter-spacing:.4px;margin-top:4px}
+#splash .created{font-size:23px}
 </style></head><body>
 <div id="splash" onclick="hideSplash()"><div class="brand"><div class="logo"><svg viewBox="0 0 100 100"><defs><clipPath id="apc"><path d="M50 30c-3-6-9-9-15-8C24 24 16 34 16 47c0 16 12 34 22 34 4 0 7-2 12-2s8 2 12 2c10 0 22-18 22-34 0-13-8-23-19-25-6-1-12 2-15 8z"/></clipPath></defs><g clip-path="url(#apc)"><rect x="0" y="18" width="100" height="13" fill="#39b54a"/><rect x="0" y="31" width="100" height="13" fill="#f5c518"/><rect x="0" y="44" width="100" height="13" fill="#f68b1f"/><rect x="0" y="57" width="100" height="13" fill="#ed1c24"/><rect x="0" y="70" width="100" height="13" fill="#92278f"/><rect x="0" y="83" width="100" height="17" fill="#00adef"/></g><path d="M52 24c0-8 5-14 13-16 0 9-5 15-13 16z" fill="#39b54a"/></svg></div>
 <div class="shop">Apple Lisa</div>
-<div class="eng">IOS &amp; ANDROID PROFESSIONAL<br>SERVICE AND TRAINING</div>
-<div class="my">ဖုန်းပြင် · သင်တန်း<br>အရည်ကျိုဖုန်း/ဘုတ် ဝယ်ယူရေး</div>
-<div class="addr">မန္တလေးမြို့</div></div></div>
+<div class="created">Created by AppleLisa</div></div></div>
 <div id="app"></div>
 <div class="overlay" id="ov"><div class="sheet" id="sheet"></div></div>
 <div id="cfov"><div id="cfsheet"><p id="cfmsg"></p>
@@ -112,16 +122,15 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 "use strict";
 const KEY="applelisa_shop_v1";
 let S=null, unlocked=false, lockTimer=null, searchQ="", searchCat="all";
-const IOS_VERSION="ios-1.0";
+const IOS_VERSION="ios-1.1";
 const BRAND_INNER=`<div class="logo"><svg viewBox="0 0 100 100"><defs><clipPath id="apc2"><path d="M50 30c-3-6-9-9-15-8C24 24 16 34 16 47c0 16 12 34 22 34 4 0 7-2 12-2s8 2 12 2c10 0 22-18 22-34 0-13-8-23-19-25-6-1-12 2-15 8z"/></clipPath></defs><g clip-path="url(#apc2)"><rect x="0" y="18" width="100" height="13" fill="#39b54a"/><rect x="0" y="31" width="100" height="13" fill="#f5c518"/><rect x="0" y="44" width="100" height="13" fill="#f68b1f"/><rect x="0" y="57" width="100" height="13" fill="#ed1c24"/><rect x="0" y="70" width="100" height="13" fill="#92278f"/><rect x="0" y="83" width="100" height="17" fill="#00adef"/></g><path d="M52 24c0-8 5-14 13-16 0 9-5 15-13 16z" fill="#39b54a"/></svg></div>
 <div class="shop">Apple Lisa</div>
-<div class="eng">IOS &amp; ANDROID PROFESSIONAL<br>SERVICE AND TRAINING</div>
-<div class="my">ဖုန်းပြင် · သင်တန်း<br>အရည်ကျိုဖုန်း/ဘုတ် ဝယ်ယူရေး</div>`;
+<div class="created">Created by AppleLisa</div>`;
 
 function brandFooter(){return `<div class="brand">${BRAND_INNER}
 <div class="addr">56th Street, between 110th and 110A Street<br>မန္တလေးမြို့</div>
 <a class="call" href="tel:09754000757">📞 09754000757</a>
-<div class="priv">ဒီ App ကို AppleLisa ဆိုင်က ပြုလုပ်ပေးထားတာပါ။<br>App သုံးသူအရေအတွက်သာ ရေတွက်ပါတယ်၊ စာရင်းအချက်အလက် မပို့ပါ။</div></div>`}
+<div class="priv">App သုံးသူအရေအတွက်သာ ရေတွက်ပါတယ်၊ စာရင်းအချက်အလက် မပို့ပါ။</div></div>`}
 function hideSplash(){const el=document.getElementById("splash");if(el)el.style.display="none"}
 function isStandalone(){return window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches}
 function homeHint(){if(isStandalone())return"";try{if(localStorage.getItem("applelisa_home_hint_seen"))return""}catch(e){}
@@ -289,7 +298,7 @@ function render(){if(!S){setupScreen();return}
   <small>Backup ဖိုင်ကို Messenger/Viber/Files ထဲ သိမ်းထားပါ။ ဖုန်းပျောက်/ပျက်ရင် အဲဒီဖိုင်နဲ့ ပြန်ရပါမယ်။</small></details>
  <details><summary>PIN</summary>
   <button class="btn gray" onclick="changePinForm()">PIN ပြောင်းမယ်</button></details>
- <details><summary>Version<span class="hint">လက်ရှိ Version ios-1.0</span></summary>
+ <details><summary>Version<span class="hint">လက်ရှိ Version ios-1.1</span></summary>
   <p><small>Update အသစ် ရှိရင် ဒီ link ကိုပဲ ပြန်ဖွင့်ရုံပဲ၊ အလိုလို အသစ် ဖြစ်သွားပါမယ်။ စာရင်းတွေ မပျောက်ပါ။</small></p></details>
  ${brandFooter()}`;
  if(searchQ)doSearch(true)}
